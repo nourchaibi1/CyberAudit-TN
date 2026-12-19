@@ -1,14 +1,20 @@
 # CyberAudit-TN
 
-CyberAudit-TN is a Python command-line tool for local Windows configuration reviews. It runs 10 read-only checks, shows the results in a table and can save them as JSON.
+CyberAudit-TN is a cybersecurity and IT audit automation tool designed to simplify security assessments, identify configuration weaknesses, and support evidence-based auditing.
 
-I built this engineering student project to learn how IT auditors turn system settings into findings they can explain. I wanted to make routine reviews easier to repeat while keeping decisions about business needs and exceptions with the auditor.
+Built with Python, it automates security checks, identifies potential risks, and collects structured technical evidence, helping auditors reduce manual work and make more informed decisions.
 
-## How it helps auditors
+The project currently supports Windows security assessments and aims to evolve into a cross-platform IT audit solution with Linux support, regulatory compliance mapping, risk assessment, and automated reporting, with a particular focus on the Tunisian regulatory context.
 
-An auditor can use the summary to see which settings meet the project baseline, which need attention and which could not be checked. For example, the tool can summarize local administrator membership, but an auditor must decide whether that access is justified.
+**10 Windows checks** · **238 passing tests** · **99.74% code coverage**
 
-## Windows checks
+## Why I built it
+
+Manual Windows reviews often involve checking several settings screens and copying results into audit notes. I built CyberAudit-TN to make that work repeatable and keep each observation alongside its assessment.
+
+IT auditors can use the JSON export to document findings and follow up on missing evidence. Security teams can review settings that fall outside the project baseline. For example, the tool summarizes local administrator membership and leaves the decision about who needs access to the auditor.
+
+## Windows checks available today
 
 | Check | What it reviews |
 | --- | --- |
@@ -23,18 +29,22 @@ An auditor can use the summary to see which settings meet the project baseline, 
 | Windows Update | Automatic update policy and service settings |
 | Remote Desktop | Remote access settings and Network Level Authentication |
 
-## Installation
+## Quick start
 
-Use Windows with PowerShell and Python 3.11 or newer. Open PowerShell in the project folder and run these commands.
+### Install on Windows
+
+With Git and Python 3.11 or newer installed, open PowerShell.
 
 ```powershell
+git clone https://github.com/nourchaibi1/CyberAudit-TN.git
+cd CyberAudit-TN
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -c constraints-dev.txt -e .
 cyberaudit doctor
 ```
 
-## Run a local audit
+### Run a local audit
 
 Only review a computer you have permission to audit. The tool uses your current permissions and does not change Windows settings or request administrator access.
 
@@ -43,25 +53,25 @@ cyberaudit checks list --native
 cyberaudit scan --local --native
 ```
 
-Without `--native`, the scan checks only the operating system and Python runtime. Read the status table even if the command exits successfully. A successful exit does not mean every security check passed.
+Include `--native` for Windows checks. Without it, the command only checks the operating system and Python runtime. Review the status table even when the command exits successfully.
 
-## Export JSON results
+### Export JSON results
 
-To run the review and save the results, choose a private working folder and an unused filename.
+To save results during the review, run this command in a private folder with an unused filename.
 
 ```powershell
 cyberaudit scan --local --native --output audit.json
 ```
 
-The file includes session details, runtime results, Windows observations and a count for each status. The tool creates the file in the current folder and refuses to overwrite an existing file. Keep real audit results out of public repositories.
+The JSON file contains session details, runtime results, Windows observations and counts by status. Keep real audit results out of public repositories.
 
 ## Technologies and testing
 
-Python and PowerShell handle the checks. Typer and Rich provide the command-line interface and tables. Pydantic validates data. The project uses pytest and pytest-cov for testing, Ruff for formatting and linting, Mypy for type checks and GitHub Actions for continuous integration.
+Python and PowerShell run the checks. Typer and Rich provide the command-line interface, and Pydantic validates the data. GitHub Actions runs Ruff, Mypy and pytest.
 
-**Windows validation with Python 3.13.2** - 238 tests passed with 99.74% code coverage, including branches. The tests use simulated Windows responses to cover different outcomes. Coverage measures the code exercised by tests and does not establish compatibility with every Windows edition.
+The Windows test run with Python 3.13.2 recorded **238 passing tests** and **99.74% coverage**, including branches. The suite uses simulated Windows responses to test different outcomes. Compatibility across Windows editions still needs live testing.
 
-To repeat the tests in the activated environment, run the following from the project folder.
+To repeat the tests, run these commands in the project folder with the virtual environment active.
 
 ```powershell
 python -m pip install -c constraints-dev.txt -e ".[dev]"
@@ -75,9 +85,9 @@ pytest
 - The baseline is specific to this project. Results do not certify compliance with ANCS requirements or ISO/IEC 27001.
 - Findings require human review. The tool does not apply fixes.
 
-## Future improvements
+## Planned improvements
 
 - Add native Linux support.
-- Map checks to verified compliance references.
+- Map checks to verified Tunisian regulatory and ISO/IEC 27001 references.
 - Add risk scoring that auditors can adjust for business impact.
 - Generate French PDF reports with findings and recommendations.
