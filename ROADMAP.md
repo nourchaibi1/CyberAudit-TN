@@ -1,6 +1,6 @@
 # CyberAudit TN roadmap
 
-Only the first milestone is in scope for this iteration. Further work requires approval.
+Phase 1 is complete. Phase 2 is partial. The CLI can list and export runtime diagnostics. Native security assessments and scanner integrations remain unimplemented. Phase 3 has not started.
 
 | Day | Deliverable | Acceptance evidence |
 | --- | --- | --- |

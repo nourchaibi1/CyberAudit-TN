@@ -21,6 +21,18 @@ The table displays OS family, release, machine architecture, Python version and 
 
 For MISSING, verify the virtual environment installation. For INSUFFICIENT_PERMISSIONS, consult the machine owner. For TIMEOUT or ERROR, check the interpreter locally. No elevation is attempted. The command writes no audit files and sends no results.
 
+## Runtime results
+
+```sh
+cyberaudit checks list
+cyberaudit scan --local
+cyberaudit scan --local --output audit.json
+```
+
+These commands cover OS family and interpreter compatibility only. Security controls remain NOT_ASSESSED. FAIL indicates an unsupported platform or an older interpreter. Missing Python returns NOT_ASSESSED, denied execution returns INSUFFICIENT_PERMISSIONS and timeouts or unexpected responses return ERROR. Any nonpass or export failure exits 1.
+
+Use a new filename in the current directory with letters, numbers, underscores or hyphens and a .json extension. Choose a private folder. Windows inherits directory permissions and POSIX creation requests mode 0600. Export includes session metadata, OS release, architecture, Python version and statuses. Raw command output is discarded.
+
 ## Design
 
 - `cli.py` handles Typer dispatch and Rich rendering. Package metadata provides the version.
