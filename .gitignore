@@ -26,6 +26,10 @@ htmlcov/
 # Private reviews, reports and exports
 *.json
 !/src/cyberaudit/ancs.json
+!/src/cyberaudit/reporting/translations/en.json
+!/src/cyberaudit/reporting/translations/fr.json
+*.html
+!/src/cyberaudit/reporting/templates/report.html
 *.jsonl
 *.ndjson
 *.pdf

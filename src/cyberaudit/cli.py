@@ -25,9 +25,11 @@ from cyberaudit.core.executor import Diagnostic, execute
 from cyberaudit.core.platform import detect
 from cyberaudit.core.windows import run_probe
 from cyberaudit.models import Audit, Finding, Record, Status
+from cyberaudit.reporting.generator import report
 from cyberaudit.review import review
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
+app.command()(report)
 app.add_typer(review, name="review")
 app.add_typer(compliance, name="compliance")
 
@@ -39,7 +41,7 @@ def main(
         False, "--version", help="Show the installed version."
     ),
 ) -> None:
-    """CyberAudit TN | Local runtime diagnostics and auditor reviews."""
+    """CyberAudit TN | Local assessments, ANCS mapping and offline reports."""
     if show_version:
         typer.echo(f"CyberAudit TN {version('cyberaudit-tn')}")
         raise typer.Exit()

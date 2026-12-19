@@ -1,12 +1,10 @@
 # CyberAudit-TN
 
-CyberAudit-TN is a cybersecurity and IT audit automation tool designed to simplify security assessments, identify configuration weaknesses, and support evidence-based auditing.
+CyberAudit-TN helps IT auditors review Windows settings, link technical evidence to Tunisia’s ANCS audit framework and produce reports in English and French.
 
-Built with Python, it automates security checks, identifies potential risks, and collects structured technical evidence, helping auditors reduce manual work and make more informed decisions.
+**Version 0.4.0** · **10 Windows checks** · **296 passing tests** · **99.65% coverage**
 
-The project supports local Windows assessments and maps saved results to the Tunisian ANCS audit framework. Native Linux support, risk scoring and automated reports are planned.
-
-**Version 0.3.0** · **10 Windows checks** · **259 passing tests** · **99.49% coverage**
+![Simulated dashboard showing technical results, draft ANCS mappings and two priority findings](docs/images/simulated-dashboard.png)
 
 The project owner verified **9 ANCS references** and **11 mappings** locally. This review confirms the citations and the relevance of each link. It does not certify a computer's compliance.
 
@@ -81,11 +79,32 @@ The export includes printed pages, rationale, limitations and the original techn
 
 A fresh clone shows all mappings as drafts because the source PDFs and verification decisions stay private. They remain drafts until the owner verifies the local source and approves the references and mappings. Add `--sources docs/sources` to either command to apply those decisions. See the [review workflow](docs/REGULATORY_KNOWLEDGE_BASE.md).
 
+## Offline reports
+
+Install or refresh the package from the project folder with the virtual environment active. Use the mapping JSON from the previous step as input.
+
+```powershell
+python -m pip install -c constraints-dev.txt -e .
+cyberaudit report --input mapping.json --format html --lang en --output audit-en.html
+cyberaudit report --input mapping.json --format pdf --lang fr --output audit-fr.pdf
+cyberaudit report --input mapping.json --audit-input audit.json --format all --lang fr --output-dir reports
+```
+
+Choose `en` or `fr` for either format. The combined command creates `audit-fr.html`, `audit-fr.pdf` and `audit-en.pdf`. Each HTML file works on its own. Open it in a browser to switch languages, search, sort, filter, expand evidence, print or download either embedded PDF. Printing and downloads include the full report. Existing files are protected.
+
+The mapping file contains statuses and collection times. Add `--audit-input` with the matching original Windows export to include expected and observed values, environment details and the session start. Otherwise, the report labels missing text and uses the earliest available observation time. Evidence stays in its original language.
+
+Priority findings highlight FAIL and PARTIAL results. Select a card to open the evidence. Each check counts once, even when linked to several controls. ANCS citations open the public reference online. All other report features work offline.
+
+Reports show verification recorded in the saved file. Regulatory assessments require manual review. No risk or compliance score is calculated.
+
+**Privacy** — Reports are confidential and are not automatically anonymized. Use a private local folder. Share only reviewed, simulated examples. Run `python examples/build_samples.py` to generate the four sample files in an empty destination alongside the script. Generated HTML and PDFs are ignored by Git.
+
 ## Technologies and testing
 
-Python and PowerShell run the checks. Typer and Rich provide the command-line interface, and Pydantic validates the data. GitHub Actions runs Ruff, Mypy and pytest.
+Python and PowerShell run the checks. Typer and Rich provide the command-line interface. Jinja2 and ReportLab use the same Pydantic data and translations. GitHub Actions runs Ruff, Mypy and pytest.
 
-The Windows test run with Python 3.13.2 recorded **259 passing tests** and **99.49% coverage**, including branches. The suite uses simulated Windows responses to test different outcomes. Compatibility across Windows editions still needs live testing.
+On Windows with Python 3.13.2, **296 tests passed** with **99.65% coverage**, including branches. The suite uses simulated Windows responses. Compatibility across Windows editions still needs live testing.
 
 To repeat the tests, run these commands in the project folder with the virtual environment active.
 
@@ -93,6 +112,8 @@ To repeat the tests, run these commands in the project folder with the virtual e
 python -m pip install -c constraints-dev.txt -e ".[dev]"
 pytest
 ```
+
+The optional browser check requires installed Chrome and the generated samples. Install Playwright with `python -m pip install -e ".[browser]"` and run `python tools/check_reports.py examples .venv/browser-review`. This check runs separately from pytest.
 
 ## Current limitations
 
@@ -106,4 +127,3 @@ pytest
 - Add native Linux support.
 - Extend mapping to Tunisian legislation and independent ISO/IEC 27001 references after source review.
 - Add risk scoring that auditors can adjust for business impact.
-- Generate French PDF reports with findings and recommendations.
