@@ -33,6 +33,25 @@ These commands cover OS family and interpreter compatibility only. Security cont
 
 Use a new filename in the current directory with letters, numbers, underscores or hyphens and a .json extension. Choose a private folder. Windows inherits directory permissions and POSIX creation requests mode 0600. Export includes session metadata, OS release, architecture, Python version and statuses. Raw command output is discarded.
 
+## Auditor questionnaires
+
+Run these commands in a private directory. The template command prints questions and creates a new file. Edit the answers before importing.
+
+```sh
+cyberaudit review template --system windows --output windows.json
+cyberaudit review template --system linux --output linux.json
+cyberaudit review import --input windows.json
+cyberaudit review import --input linux.json
+```
+
+Windows covers Defender, firewall profiles, SMBv1, password and lockout policies, local administrators, BitLocker, updates, Remote Desktop and UAC. Linux covers both SSH topics, password policy, firewall, privileged accounts, file permissions, updates, listening services, logging and encryption.
+
+Use your approved baseline. Set each answer to PASS, FAIL, PARTIAL, NOT_APPLICABLE, NOT_ASSESSED, MANUAL_REVIEW, INSUFFICIENT_PERMISSIONS or ERROR. Reserve FAIL for a confirmed deviation. Missing answers remain NOT_ASSESSED.
+
+Templates default to manual and simulated. For an existing authorized review, transcribe its decisions into the matching template and change `source` to `authorized_import`. Set `simulated` to false only for actual reviews. Do not include raw evidence, identifiers or credentials. The importer accepts UTF-8 JSON up to 64 KiB in this schema only. It rejects duplicate keys, unknown topics and extra fields.
+
+Import validates and displays declared results without verifying their origin or saving another copy. Exit 0 means the input was accepted, even when a decision is FAIL. No OS security interfaces or external scanners are invoked. Neither review nor scan establishes compliance.
+
 ## Design
 
 - `cli.py` handles Typer dispatch and Rich rendering. Package metadata provides the version.

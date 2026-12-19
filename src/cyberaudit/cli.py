@@ -13,8 +13,10 @@ from rich.table import Table
 from cyberaudit.core.executor import Diagnostic, execute
 from cyberaudit.core.platform import detect
 from cyberaudit.models import Audit, Finding, Record, Status
+from cyberaudit.review import review
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
+app.add_typer(review, name="review")
 
 
 @app.callback(invoke_without_command=True)
@@ -24,7 +26,7 @@ def main(
         False, "--version", help="Show the installed version."
     ),
 ) -> None:
-    """CyberAudit TN | Local runtime diagnostics."""
+    """CyberAudit TN | Local runtime diagnostics and auditor reviews."""
     if show_version:
         typer.echo(f"CyberAudit TN {version('cyberaudit-tn')}")
         raise typer.Exit()

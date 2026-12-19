@@ -1,6 +1,6 @@
 # CyberAudit TN roadmap
 
-Phase 1 is complete. Phase 2 is partial. The CLI can list and export runtime diagnostics. Native security assessments and scanner integrations remain unimplemented. Phase 3 has not started.
+Phase 1 is complete. Phase 2 is partial. The CLI supports runtime diagnostics, 20 manual questions across Windows and Linux, and normalized JSON review imports. Native security assessments, direct scanner file imports and scanner integrations remain unimplemented. Phase 3 has not started.
 
 | Day | Deliverable | Acceptance evidence |
 | --- | --- | --- |
