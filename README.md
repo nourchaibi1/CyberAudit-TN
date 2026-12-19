@@ -4,9 +4,11 @@ CyberAudit-TN is a cybersecurity and IT audit automation tool designed to simpli
 
 Built with Python, it automates security checks, identifies potential risks, and collects structured technical evidence, helping auditors reduce manual work and make more informed decisions.
 
-The project currently supports Windows security assessments and aims to evolve into a cross-platform IT audit solution with Linux support, regulatory compliance mapping, risk assessment, and automated reporting, with a particular focus on the Tunisian regulatory context.
+The project supports local Windows assessments and maps saved results to the Tunisian ANCS audit framework. Native Linux support, risk scoring and automated reports are planned.
 
-**10 Windows checks** · **238 passing tests** · **99.74% code coverage**
+**Version 0.3.0** · **10 Windows checks** · **259 passing tests** · **99.49% coverage**
+
+The project owner verified **9 ANCS references** and **11 mappings** locally. This review confirms the citations and the relevance of each link. It does not certify a computer's compliance.
 
 ## Why I built it
 
@@ -65,11 +67,25 @@ cyberaudit scan --local --native --output audit.json
 
 The JSON file contains session details, runtime results, Windows observations and counts by status. Keep real audit results out of public repositories.
 
+### Map saved Windows results to ANCS
+
+The offline mapper connects existing Windows observations to the ANCS audit reference v3.1 dated 18 September 2023. It reads a saved native export without repeating the audit.
+
+```powershell
+cyberaudit compliance list
+cyberaudit compliance map --input audit.json
+cyberaudit compliance map --input audit.json --output mapping.json
+```
+
+The export includes printed pages, rationale, limitations and the original technical status. For example, one local administrator observation supports two separate reviews of access rights and privileged access. Missing observations remain `NOT_ASSESSED`. Every control requires manual review, even when a check passes. The tool produces no overall compliance percentage.
+
+A fresh clone shows all mappings as drafts because the source PDFs and verification decisions stay private. They remain drafts until the owner verifies the local source and approves the references and mappings. Add `--sources docs/sources` to either command to apply those decisions. See the [review workflow](docs/REGULATORY_KNOWLEDGE_BASE.md).
+
 ## Technologies and testing
 
 Python and PowerShell run the checks. Typer and Rich provide the command-line interface, and Pydantic validates the data. GitHub Actions runs Ruff, Mypy and pytest.
 
-The Windows test run with Python 3.13.2 recorded **238 passing tests** and **99.74% coverage**, including branches. The suite uses simulated Windows responses to test different outcomes. Compatibility across Windows editions still needs live testing.
+The Windows test run with Python 3.13.2 recorded **259 passing tests** and **99.49% coverage**, including branches. The suite uses simulated Windows responses to test different outcomes. Compatibility across Windows editions still needs live testing.
 
 To repeat the tests, run these commands in the project folder with the virtual environment active.
 
@@ -88,6 +104,6 @@ pytest
 ## Planned improvements
 
 - Add native Linux support.
-- Map checks to verified Tunisian regulatory and ISO/IEC 27001 references.
+- Extend mapping to Tunisian legislation and independent ISO/IEC 27001 references after source review.
 - Add risk scoring that auditors can adjust for business impact.
 - Generate French PDF reports with findings and recommendations.

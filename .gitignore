@@ -20,8 +20,12 @@ pytest-cache-files-*/
 coverage.xml
 htmlcov/
 
+# Private regulatory sources, extracts, source index and owner decisions
+/docs/sources/
+
 # Private reviews, reports and exports
 *.json
+!/src/cyberaudit/ancs.json
 *.jsonl
 *.ndjson
 *.pdf

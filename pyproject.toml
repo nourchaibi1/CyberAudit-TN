@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cyberaudit-tn"
-version = "0.1.0"
+version = "0.3.0"
 description = "Local audit documentation and environment diagnostics"
 requires-python = ">=3.11"
 dependencies = ["typer>=0.16,<1", "rich>=13,<16", "pydantic>=2.10,<3"]
@@ -17,6 +17,9 @@ cyberaudit = "cyberaudit.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+cyberaudit = ["ancs.json"]
 
 [tool.ruff]
 target-version = "py311"

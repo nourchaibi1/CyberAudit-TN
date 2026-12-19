@@ -1,0 +1,176 @@
+{
+  "source": {
+    "title": "Référentiel d’Audit de la Sécurité des Systèmes d’Information",
+    "framework": "ANCS",
+    "version": "3.1",
+    "date": "2023-09-18",
+    "column": "Réf ISO 27002",
+    "sha256": "78eec45e9a732850ffb5ea9460af9269b32c7d7d2c7cd4252f7e5e0e3c7d816a"
+  },
+  "controls": [
+    {
+      "reference": "5.17",
+      "first_page": 16,
+      "last_page": 19,
+      "subject": "Authentication information",
+      "verified": false
+    },
+    {
+      "reference": "5.18",
+      "first_page": 19,
+      "last_page": 20,
+      "subject": "Access rights",
+      "verified": false
+    },
+    {
+      "reference": "8.2",
+      "first_page": 63,
+      "last_page": 64,
+      "subject": "Privileged access",
+      "verified": false
+    },
+    {
+      "reference": "8.5",
+      "first_page": 67,
+      "last_page": 68,
+      "subject": "Secure authentication",
+      "verified": false
+    },
+    {
+      "reference": "8.7",
+      "first_page": 69,
+      "last_page": 72,
+      "subject": "Malware protection",
+      "verified": false
+    },
+    {
+      "reference": "8.8",
+      "first_page": 72,
+      "last_page": 74,
+      "subject": "Technical vulnerability management",
+      "verified": false
+    },
+    {
+      "reference": "8.9",
+      "first_page": 74,
+      "last_page": 74,
+      "subject": "Configuration management",
+      "verified": false
+    },
+    {
+      "reference": "8.20",
+      "first_page": 86,
+      "last_page": 87,
+      "subject": "Network security",
+      "verified": false
+    },
+    {
+      "reference": "8.24",
+      "first_page": 89,
+      "last_page": 90,
+      "subject": "Cryptography",
+      "verified": false
+    }
+  ],
+  "mappings": [
+    {
+      "id": "M01",
+      "check_id": "win-defender",
+      "reference": "8.7",
+      "relevance": "direct",
+      "rationale": "Defender status indicates local real-time protection.",
+      "limitations": "Other products, updates and fleet coverage require review.",
+      "verified": false
+    },
+    {
+      "id": "M02",
+      "check_id": "win-firewall",
+      "reference": "8.20",
+      "relevance": "direct",
+      "rationale": "Profile states document local filtering availability.",
+      "limitations": "Review effective rules and network boundaries separately.",
+      "verified": false
+    },
+    {
+      "id": "M03",
+      "check_id": "win-smb1",
+      "reference": "8.20",
+      "relevance": "direct",
+      "rationale": "Server protocol settings document one legacy service.",
+      "limitations": "Other protocols, clients and approved exceptions remain outside scope.",
+      "verified": false
+    },
+    {
+      "id": "M04",
+      "check_id": "win-uac",
+      "reference": "8.9",
+      "relevance": "supporting",
+      "rationale": "Elevation prompts provide one local baseline observation.",
+      "limitations": "Compare with the approved configuration and change history.",
+      "verified": false
+    },
+    {
+      "id": "M05",
+      "check_id": "win-password-policy",
+      "reference": "5.17",
+      "relevance": "direct",
+      "rationale": "Minimum length documents one password quality rule.",
+      "limitations": "Review other requirements and identity systems. The length threshold is project-specific.",
+      "verified": false
+    },
+    {
+      "id": "M06",
+      "check_id": "win-lockout-policy",
+      "reference": "8.5",
+      "relevance": "direct",
+      "rationale": "Lockout settings describe handling of repeated failed sign-ins.",
+      "limitations": "Review authentication policy and monitoring. Thresholds are project-specific.",
+      "verified": false
+    },
+    {
+      "id": "M07",
+      "check_id": "win-local-admins",
+      "reference": "8.2",
+      "relevance": "supporting",
+      "rationale": "The group summary supports a privileged access review.",
+      "limitations": "Confirm authorization and business need for each assignment.",
+      "verified": false
+    },
+    {
+      "id": "M08",
+      "check_id": "win-local-admins",
+      "reference": "5.18",
+      "relevance": "supporting",
+      "rationale": "The group snapshot provides context for access reviews.",
+      "limitations": "Check approvals, periodic reviews and removal records separately.",
+      "verified": false
+    },
+    {
+      "id": "M09",
+      "check_id": "win-bitlocker",
+      "reference": "8.24",
+      "relevance": "supporting",
+      "rationale": "System volume protection provides evidence of local encryption.",
+      "limitations": "Review other volumes, key management and encryption policy.",
+      "verified": false
+    },
+    {
+      "id": "M10",
+      "check_id": "win-updates",
+      "reference": "8.8",
+      "relevance": "supporting",
+      "rationale": "Update settings indicate intended patch delivery.",
+      "limitations": "Confirm actual installation dates, exceptions and remediation deadlines.",
+      "verified": false
+    },
+    {
+      "id": "M11",
+      "check_id": "win-rdp",
+      "reference": "8.9",
+      "relevance": "supporting",
+      "rationale": "Remote access settings can be compared with a service baseline.",
+      "limitations": "Confirm approved remote access needs and configuration records.",
+      "verified": false
+    }
+  ]
+}

@@ -20,6 +20,7 @@ from rich.progress import (
 from rich.table import Table
 
 from cyberaudit.checks import REGISTRY, CheckResult
+from cyberaudit.compliance import NativeReport, compliance
 from cyberaudit.core.executor import Diagnostic, execute
 from cyberaudit.core.platform import detect
 from cyberaudit.core.windows import run_probe
@@ -28,6 +29,7 @@ from cyberaudit.review import review
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 app.add_typer(review, name="review")
+app.add_typer(compliance, name="compliance")
 
 
 @app.callback(invoke_without_command=True)
@@ -66,19 +68,6 @@ class RuntimeReport(Record):
     security_assessment: Literal["NOT_ASSESSED"] = "NOT_ASSESSED"
     session: Audit
     results: tuple[Finding, Finding]
-
-
-class NativeReport(Record):
-    """Runtime diagnostics plus native configuration checks."""
-
-    scope: Literal["runtime_and_native"] = "runtime_and_native"
-    session: Audit
-    runtime: tuple[Finding, Finding]
-    native: tuple[CheckResult, ...]
-    summary: dict[str, int]
-    limitation: Literal[
-        "Technical evidence only. No regulatory compliance determination."
-    ] = "Technical evidence only. No regulatory compliance determination."
 
 
 checks = typer.Typer()
