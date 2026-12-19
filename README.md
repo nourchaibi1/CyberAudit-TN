@@ -1,73 +1,83 @@
-# CyberAudit TN
+# CyberAudit-TN
 
-Independent IT audit portfolio project for Tunisia. Phase 1 provides local runtime diagnostics and initial data contracts. It makes no security or compliance determination and has no Deloitte affiliation.
+CyberAudit-TN is a Python command-line tool for local Windows configuration reviews. It runs 10 read-only checks, shows the results in a table and can save them as JSON.
 
-## Install from source
+I built this engineering student project to learn how IT auditors turn system settings into findings they can explain. I wanted to make routine reviews easier to repeat while keeping decisions about business needs and exceptions with the auditor.
 
-Use Python 3.11+ in the repository root. Create a virtual environment with `python -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on Linux.
+## How it helps auditors
 
-```sh
-python -m pip install -c constraints-dev.txt -e ".[dev]"
-cyberaudit --help
-cyberaudit --version
+An auditor can use the summary to see which settings meet the project baseline, which need attention and which could not be checked. For example, the tool can summarize local administrator membership, but an auditor must decide whether that access is justified.
+
+## Windows checks
+
+| Check | What it reviews |
+| --- | --- |
+| Microsoft Defender | Antivirus and real-time protection |
+| Windows Firewall | Domain, Private and Public profiles |
+| SMBv1 | Whether the server allows this older file-sharing protocol |
+| User Account Control | Whether UAC is enabled and how administrators are prompted |
+| Password policy | Minimum password length |
+| Account lockout | Failed sign-in limit and lockout duration |
+| Local administrators | Group membership summary for manual review |
+| BitLocker | Protection of the Windows system drive |
+| Windows Update | Automatic update policy and service settings |
+| Remote Desktop | Remote access settings and Network Level Authentication |
+
+## Installation
+
+Use Windows with PowerShell and Python 3.11 or newer. Open PowerShell in the project folder and run these commands.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -c constraints-dev.txt -e .
 cyberaudit doctor
 ```
 
-For runtime dependencies alone use `python -m pip install -c constraints-dev.txt -e .`. The constraints file pins direct dependencies. Transitive versions may vary.
+## Run a local audit
 
-## Interpret doctor
+Only review a computer you have permission to audit. The tool uses your current permissions and does not change Windows settings or request administrator access.
 
-The table displays OS family, release, machine architecture, Python version and the result of starting the current interpreter in isolated mode with site initialization disabled. Exit 0 means Windows or Linux was detected and the interpreter returned success. Exit 1 indicates an unsupported family or failed diagnostic. Invalid CLI usage exits 2.
-
-For MISSING, verify the virtual environment installation. For INSUFFICIENT_PERMISSIONS, consult the machine owner. For TIMEOUT or ERROR, check the interpreter locally. No elevation is attempted. The command writes no audit files and sends no results.
-
-## Runtime results
-
-```sh
-cyberaudit checks list
-cyberaudit scan --local
-cyberaudit scan --local --output audit.json
+```powershell
+cyberaudit checks list --native
+cyberaudit scan --local --native
 ```
 
-These commands cover OS family and interpreter compatibility only. Security controls remain NOT_ASSESSED. FAIL indicates an unsupported platform or an older interpreter. Missing Python returns NOT_ASSESSED, denied execution returns INSUFFICIENT_PERMISSIONS and timeouts or unexpected responses return ERROR. Any nonpass or export failure exits 1.
+Without `--native`, the scan checks only the operating system and Python runtime. Read the status table even if the command exits successfully. A successful exit does not mean every security check passed.
 
-Use a new filename in the current directory with letters, numbers, underscores or hyphens and a .json extension. Choose a private folder. Windows inherits directory permissions and POSIX creation requests mode 0600. Export includes session metadata, OS release, architecture, Python version and statuses. Raw command output is discarded.
+## Export JSON results
 
-## Auditor questionnaires
+To run the review and save the results, choose a private working folder and an unused filename.
 
-Run these commands in a private directory. The template command prints questions and creates a new file. Edit the answers before importing.
-
-```sh
-cyberaudit review template --system windows --output windows.json
-cyberaudit review template --system linux --output linux.json
-cyberaudit review import --input windows.json
-cyberaudit review import --input linux.json
+```powershell
+cyberaudit scan --local --native --output audit.json
 ```
 
-Windows covers Defender, firewall profiles, SMBv1, password and lockout policies, local administrators, BitLocker, updates, Remote Desktop and UAC. Linux covers both SSH topics, password policy, firewall, privileged accounts, file permissions, updates, listening services, logging and encryption.
+The file includes session details, runtime results, Windows observations and a count for each status. The tool creates the file in the current folder and refuses to overwrite an existing file. Keep real audit results out of public repositories.
 
-Use your approved baseline. Set each answer to PASS, FAIL, PARTIAL, NOT_APPLICABLE, NOT_ASSESSED, MANUAL_REVIEW, INSUFFICIENT_PERMISSIONS or ERROR. Reserve FAIL for a confirmed deviation. Missing answers remain NOT_ASSESSED.
+## Technologies and testing
 
-Templates default to manual and simulated. For an existing authorized review, transcribe its decisions into the matching template and change `source` to `authorized_import`. Set `simulated` to false only for actual reviews. Do not include raw evidence, identifiers or credentials. The importer accepts UTF-8 JSON up to 64 KiB in this schema only. It rejects duplicate keys, unknown topics and extra fields.
+Python and PowerShell handle the checks. Typer and Rich provide the command-line interface and tables. Pydantic validates data. The project uses pytest and pytest-cov for testing, Ruff for formatting and linting, Mypy for type checks and GitHub Actions for continuous integration.
 
-Import validates and displays declared results without verifying their origin or saving another copy. Exit 0 means the input was accepted, even when a decision is FAIL. No OS security interfaces or external scanners are invoked. Neither review nor scan establishes compliance.
+**Windows validation with Python 3.13.2** - 238 tests passed with 99.74% code coverage, including branches. The tests use simulated Windows responses to cover different outcomes. Coverage measures the code exercised by tests and does not establish compatibility with every Windows edition.
 
-## Design
+To repeat the tests in the activated environment, run the following from the project folder.
 
-- `cli.py` handles Typer dispatch and Rich rendering. Package metadata provides the version.
-- `core/platform.py` isolates OS detection. `core/executor.py` accepts a fixed diagnostic with a five-second default timeout and discards stderr.
-- `models/__init__.py` groups the small initial Pydantic contracts until their individual modules are needed. Sessions require an explicit simulation flag. Evidence references validate digest syntax only.
-- No collectors, regulatory mappings, evidence storage, risk calculations or reports are included.
-
-## Quality checks
-
-```sh
-ruff check .
-ruff format --check .
-mypy src
+```powershell
+python -m pip install -c constraints-dev.txt -e ".[dev]"
 pytest
 ```
 
-Pytest measures branch and statement coverage across the package with an 80% minimum. Tests simulate platform and process outcomes. GitHub Actions also exercises the installed CLI on Windows and Ubuntu with Python 3.11 and 3.13. Check actual workflow results before drawing conclusions about compatibility.
+## Current limitations
 
-See [the roadmap](ROADMAP.md) for validation milestones.
+- Native checks cover the local Windows computer only. Linux currently has a manual questionnaire.
+- Missing features or limited permissions can leave a check unassessed. Review these separately from confirmed failures.
+- The baseline is specific to this project. Results do not certify compliance with ANCS requirements or ISO/IEC 27001.
+- Findings require human review. The tool does not apply fixes.
+
+## Future improvements
+
+- Add native Linux support.
+- Map checks to verified compliance references.
+- Add risk scoring that auditors can adjust for business impact.
+- Generate French PDF reports with findings and recommendations.

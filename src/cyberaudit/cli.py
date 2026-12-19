@@ -2,16 +2,27 @@
 
 import os
 import re
+from collections import Counter
 from importlib.metadata import version
 from pathlib import Path
 from typing import Literal
 
 import typer
 from rich.console import Console
+from rich.markup import escape
+from rich.progress import (
+    BarColumn,
+    MofNCompleteColumn,
+    Progress,
+    SpinnerColumn,
+    TextColumn,
+)
 from rich.table import Table
 
+from cyberaudit.checks import REGISTRY, CheckResult
 from cyberaudit.core.executor import Diagnostic, execute
 from cyberaudit.core.platform import detect
+from cyberaudit.core.windows import run_probe
 from cyberaudit.models import Audit, Finding, Record, Status
 from cyberaudit.review import review
 
@@ -57,14 +68,43 @@ class RuntimeReport(Record):
     results: tuple[Finding, Finding]
 
 
+class NativeReport(Record):
+    """Runtime diagnostics plus native configuration checks."""
+
+    scope: Literal["runtime_and_native"] = "runtime_and_native"
+    session: Audit
+    runtime: tuple[Finding, Finding]
+    native: tuple[CheckResult, ...]
+    summary: dict[str, int]
+    limitation: Literal[
+        "Technical evidence only. No regulatory compliance determination."
+    ] = "Technical evidence only. No regulatory compliance determination."
+
+
 checks = typer.Typer()
 app.add_typer(checks, name="checks", help="Available runtime diagnostics.")
 LABELS = {"platform": "Windows or Linux", "python-version": "Python 3.11 or newer"}
 
 
 @checks.command("list")
-def list_checks() -> None:
+def list_checks(
+    native: bool = typer.Option(
+        False, "--native", help="List native configuration checks instead."
+    ),
+) -> None:
     """List runtime requirements without inspecting the host."""
+    if native:
+        table = Table(
+            title="Native configuration checks (read-only)",
+        )
+        table.add_column("ID", no_wrap=True)
+        for heading in ("Check", "OS", "Admin", "Expected"):
+            table.add_column(heading)
+        for item in REGISTRY.values():
+            admin = "likely" if item.needs_admin else "no"
+            table.add_row(item.id, item.title, item.system, admin, item.expected)
+        Console().print(table)
+        return
     table = Table("ID", "Requirement", title="Runtime diagnostics only")
     for key, label in LABELS.items():
         table.add_row(key, label)
@@ -84,12 +124,49 @@ def interpreter_status() -> Status:
     return Status.PASS if tuple(map(int, match.groups())) >= (3, 11) else Status.FAIL
 
 
+def run_native(console: Console, system: str) -> tuple[CheckResult, ...]:
+    """Run every registered check with a progress bar. Read-only, no elevation."""
+    results: list[CheckResult] = []
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("{task.description}"),
+        BarColumn(),
+        MofNCompleteColumn(),
+        console=console,
+        transient=True,
+    ) as progress:
+        task = progress.add_task("Native checks", total=len(REGISTRY))
+        for item in REGISTRY.values():
+            progress.update(task, description=f"Running {item.id}")
+            results.append(item.run(run_probe, system))
+            progress.advance(task)
+    return tuple(results)
+
+
+def show_native(console: Console, results: tuple[CheckResult, ...]) -> dict[str, int]:
+    """Print the native results table and return status counts."""
+    table = Table(title="Native configuration checks")
+    table.add_column("Check", no_wrap=True)
+    table.add_column("Status", no_wrap=True)
+    table.add_column("Observed")
+    for item in results:
+        table.add_row(item.check_id, item.status.value, escape(item.observed))
+    console.print(table)
+    counts = Counter(item.status.value for item in results)
+    console.print(" | ".join(f"{name}: {number}" for name, number in counts.items()))
+    console.print("Technical evidence only. No regulatory compliance determination.")
+    return dict(counts)
+
+
 @app.command()
 def scan(
     local: bool = typer.Option(False, "--local"),
     output: Path | None = typer.Option(None, "--output"),
+    native: bool = typer.Option(
+        False, "--native", help="Also run native read-only configuration checks."
+    ),
 ) -> None:
-    """Run local runtime diagnostics only. Security controls remain unassessed."""
+    """Run local runtime diagnostics. Native checks are opt-in with --native."""
     if not local:
         raise typer.BadParameter("Specify --local.")
     if output and (
@@ -116,9 +193,21 @@ def scan(
         table.add_row(LABELS[finding.check_id], finding.status.value)
     console.print(table)
     passed = sum(item.status == Status.PASS for item in report.results)
-    console.print(
-        f"{passed}/2 runtime requirements passed. Security controls NOT_ASSESSED."
-    )
+    if native:
+        console.print(f"{passed}/2 runtime requirements passed.")
+        results = run_native(console, session.environment.system)
+        summary = show_native(console, results)
+        payload: Record = NativeReport(
+            session=session,
+            runtime=report.results,
+            native=results,
+            summary=summary,
+        )
+    else:
+        console.print(
+            f"{passed}/2 runtime requirements passed. Security controls NOT_ASSESSED."
+        )
+        payload = report
     if output:
         try:
             with open(
@@ -127,7 +216,7 @@ def scan(
                 encoding="utf-8",
                 opener=lambda path, flags: os.open(path, flags, 0o600),
             ) as stream:
-                stream.write(report.model_dump_json(indent=2))
+                stream.write(payload.model_dump_json(indent=2))
         except OSError:
             typer.echo(
                 "Cannot create JSON. Check permissions and choose an unused filename.",
