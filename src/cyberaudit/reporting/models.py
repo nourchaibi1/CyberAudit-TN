@@ -14,8 +14,9 @@ from cyberaudit.compliance import (
     Verification,
     load_catalog,
     map_results,
-    read_json,
 )
+from cyberaudit.evidence.integrity import Fingerprint, json_source
+from cyberaudit.evidence.redaction import Policy, sanitize
 from cyberaudit.models import Status
 
 ANCS_URL = "https://www.ancs.tn/sites/default/files/2024-04/Referentiel_Audit%203.1.pdf"
@@ -67,6 +68,10 @@ class Check(Snapshot):
 
 
 class Review(Snapshot):
+    mapping_digest: Fingerprint
+    audit_digest: Fingerprint | None
+    compared: bool = False
+    redaction: Literal["strict", "targeted", "off"]
     session: str
     simulated: bool
     generated: str
@@ -111,9 +116,21 @@ GROUPS = {
 }
 
 
-def snapshot(path: Path, audit_path: Path | None = None) -> Review:
+def snapshot(
+    path: Path, audit_path: Path | None = None, policy: Policy | None = None
+) -> Review:
     """Reject inconsistent or mixed sessions and never read implicit companion files."""
-    raw = read_json(path)
+    return from_mapping(*json_source(path), audit_path, policy)
+
+
+def from_mapping(
+    raw: object,
+    mapping_digest: Fingerprint,
+    audit_path: Path | None = None,
+    policy: Policy | None = None,
+) -> Review:
+    """Build a snapshot from the exact JSON bytes fingerprinted by json_source."""
+    audit_digest = None
     report = SavedReport.model_validate(raw)
     assert isinstance(raw, dict)
     for state in raw["verification"].values():
@@ -136,8 +153,8 @@ def snapshot(path: Path, audit_path: Path | None = None) -> Review:
     environment = "Windows"
     assessment = ""
     if audit_path:
-        data = read_json(audit_path)
-        audit = NativeReport.model_validate(data)
+        data, audit_digest = json_source(audit_path)
+        audit = sanitize(data, policy) if policy else NativeReport.model_validate(data)
         mapped = map_results(data, kb, states)
         if (
             mapped.session_id != report.session_id
@@ -208,6 +225,9 @@ def snapshot(path: Path, audit_path: Path | None = None) -> Review:
     rows = tuple(checks.values())
     counts = Counter(r.status for r in rows)
     return Review(
+        mapping_digest=mapping_digest,
+        audit_digest=audit_digest,
+        redaction=policy.mode if policy else "off",
         session=str(report.session_id),
         generated=stamp(datetime.now(UTC)),
         assessment=assessment,

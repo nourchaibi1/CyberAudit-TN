@@ -24,12 +24,14 @@ from cyberaudit.compliance import NativeReport, compliance
 from cyberaudit.core.executor import Diagnostic, execute
 from cyberaudit.core.platform import detect
 from cyberaudit.core.windows import run_probe
+from cyberaudit.evidence.cli import evidence
 from cyberaudit.models import Audit, Finding, Record, Status
 from cyberaudit.reporting.generator import report
 from cyberaudit.review import review
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 app.command()(report)
+app.add_typer(evidence, name="evidence")
 app.add_typer(review, name="review")
 app.add_typer(compliance, name="compliance")
 

@@ -289,6 +289,24 @@ class Document:
                 self.section_text(label, value)
             self.box(LEFT, self.y, WIDTH, 1, LIGHT)
             self.y += 24
+        self.section = t["integrity"]
+        self.ensure(262)
+        self.text(LEFT, self.y, t["integrity"], 13, TEAL, True)
+        self.y += 20
+        self.text(LEFT, self.y, t["session"] + "   /   " + r.session, 9, GRAY)
+        self.y += 21
+        for label, fingerprint in [
+            (t["auditHash"], r.audit_digest),
+            (t["mappingHash"], r.mapping_digest),
+        ]:
+            self.section_text(
+                label + "   /   SHA-256",
+                fingerprint.sha256 if fingerprint else t["absent"],
+            )
+        self.section_text(
+            t["comparison"], t["matched"] if r.compared else t["unchecked"]
+        )
+        self.section_text(t["redaction"], t[r.redaction] + ". " + t["integrityNote"])
         self.section = t["conclusion"]
         self.section_text(t["conclusion"], t["end"])
 

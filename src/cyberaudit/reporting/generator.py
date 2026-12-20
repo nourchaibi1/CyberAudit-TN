@@ -1,9 +1,18 @@
 """Offline report command with exclusive output creation."""
 
-import os
 from pathlib import Path
 
 import typer
+
+from cyberaudit.evidence.integrity import (
+    Fingerprint,
+    Kind,
+    build,
+    compare,
+    local,
+    write_new,
+)
+from cyberaudit.evidence.redaction import Policy
 
 from . import html, pdf
 from .models import snapshot
@@ -22,8 +31,22 @@ def report(
         "--audit-input",
         help="Matching native Windows JSON for original observations.",
     ),
+    redact: bool = typer.Option(
+        False, "--redact", help="Suppress sensitive evidence before rendering."
+    ),
+    config: Path | None = typer.Option(
+        None, "--config", help="Redaction policy JSON. Requires --redact."
+    ),
+    manifest: Path | None = typer.Option(
+        None,
+        "--manifest",
+        help="Create a separate manifest above all inputs and reports.",
+    ),
+    trusted: Path | None = typer.Option(
+        None, "--trusted-manifest", help="Require exact input matches before rendering."
+    ),
 ) -> None:
-    """Generate a local report from saved results. No new audit or verification."""
+    """Generate reports offline. Optionally check input bytes against a trusted manifest."""
     if lang not in {"en", "fr"} or fmt not in {"html", "pdf", "all"}:
         raise typer.BadParameter("Use en or fr and html, pdf or all.")
     if fmt == "all":
@@ -36,32 +59,53 @@ def report(
     else:
         paths = {"html" if fmt == "html" else lang: output}
     try:
-        for dest in [path, *([audit_input] if audit_input else []), *paths.values()]:
-            if (
-                dest.anchor.startswith(("//", "\\\\"))
-                or ".." in dest.parts
-                or ":" in str(dest)[len(dest.anchor) :]
-                or dest.is_symlink()
-                or any(parent.is_symlink() for parent in dest.parents)
-            ):
-                raise typer.BadParameter(
-                    "Use local paths without traversal or symbolic links."
-                )
+        if config and not redact:
+            raise typer.BadParameter("--config requires --redact.")
+        for dest in paths.values():
+            local(dest)
         if any(dest.exists() for dest in paths.values()):
             raise typer.BadParameter(
                 "Choose a new output filename. Existing files are protected."
             )
-        review = snapshot(path, audit_input)
+        review = snapshot(path, audit_input, Policy.load(config) if redact else None)
+        records: list[tuple[Path, Kind, Fingerprint]] = [
+            (path, "mapping", review.mapping_digest)
+        ]
+        if audit_input and review.audit_digest:
+            records.append((audit_input, "audit", review.audit_digest))
+        if trusted:
+            try:
+                compare(trusted, review.session, records)
+            except (ValueError, OSError, RecursionError, OverflowError):
+                raise typer.BadParameter(
+                    "Trusted manifest is invalid or inputs do not match. No reports written."
+                ) from None
+            review = review.model_copy(update={"compared": True})
         artifacts = {
             k: pdf.render(review, k)
             for k in (("en", "fr") if fmt != "pdf" else (lang,))
         }
         if "html" in paths:
             artifacts["html"] = html.render(review, lang, artifacts)
+        if manifest:
+            for key, dest in paths.items():
+                records.append(
+                    (
+                        dest,
+                        "html" if key == "html" else "pdf",
+                        Fingerprint.of(artifacts[key]),
+                    )
+                )
+            try:
+                bundle = build(manifest, review.session, records)
+            except ValueError:
+                raise typer.BadParameter(
+                    "Use a new JSON manifest beside or above all inputs and reports."
+                ) from None
+            paths["manifest"] = manifest
+            artifacts["manifest"] = bundle.model_dump_json(indent=2).encode()
         for key, dest in paths.items():
-            dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            with open(dest, "xb", opener=lambda p, f: os.open(p, f, 0o600)) as stream:
-                stream.write(artifacts[key])
+            write_new(dest, artifacts[key])
             typer.echo(f"Saved {dest}")
     except (ValueError, RecursionError, OverflowError) as exc:
         raise typer.BadParameter(

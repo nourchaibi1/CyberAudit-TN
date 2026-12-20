@@ -79,6 +79,8 @@ dl div{min-width:0}
 .lower{margin:18px 0;grid-template-columns:1fr 1fr}
 .lower p{margin:6px 0 14px;color:#37516a}
 footer{border-top:1px solid #cad9e2;padding-top:12px}
+.integrity{margin:18px 0;overflow-wrap:anywhere}
+.integrity code{font-size:12px;white-space:normal}
 @media(max-width:1080px){.charts{grid-template-columns:1fr 1fr}.charts .card:last-child{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}}
 @media screen and (max-width:850px){.stamp{text-align:left}main,nav{padding-left:14px;padding-right:14px}
 table,tbody,tr,td,thead{display:block}thead tr{display:flex;flex-wrap:wrap}th:not(:has(button)){display:none}
@@ -149,6 +151,18 @@ table,tbody,tr,td{display:block}thead{display:none}td{padding:3px;border:none}td
 <dl>{% for key,value in [(t.expected,c.expected or t.absent),(t.observed,c.observed or t.absent),(t.recommend,advice(c,t))] %}<div><dt>{{key}}</dt><dd>{{value}}</dd></div>{% endfor %}
 <div><dt>{{t.refs}}</dt>{% for link in c.links %}<dd><a class="source" href="{{link.url}}" target="_blank" rel="noopener noreferrer" title="{{t.external}}">ANCS {{link.ref}} · p. {{link.pages}}</a> · {{t.refState}}: {{t.verified if link.source_verified else t.draft}}</dd>{% endfor %}<dd>{{t.reg}} · MANUAL_REVIEW</dd></div></dl></td></tr></tbody>
 {% endfor %}</table><p class="none" role="status" hidden>{{t.empty}}</p></article>
+<section class="card integrity">
+<h2>{{t.integrity}}</h2>
+<p class="muted">{{t.session}} · {{r.session}}</p>
+<dl>
+{% for label,value in [(t.auditHash,r.audit_digest),(t.mappingHash,r.mapping_digest)] %}
+<div><dt>{{label}} · SHA-256</dt><dd><code>{{value.sha256 if value else t.absent}}</code></dd></div>
+{% endfor %}
+<div><dt>{{t.comparison}}</dt><dd>{{t.matched if r.compared else t.unchecked}}</dd></div>
+<div><dt>{{t.redaction}}</dt><dd>{{t[r.redaction]}}</dd></div>
+</dl>
+<p class="muted">{{t.integrityNote}}</p>
+</section>
 <div class="grid lower">{% for section in [('scope','method'),('limits','conclusion')] %}<div class="card">{% for k in section %}<h3>{{t[k]}}</h3><p>{{t[{'scope':'scopeText','method':'methodText','limits':'limitText','conclusion':'end'}[k]]}}</p>{% endfor %}</div>{% endfor %}</div>
 <footer><b>{{t.refs}}</b> · <a class="source" href="{{source_url}}" target="_blank" rel="noopener noreferrer" title="{{t.external}}">{{r.source}} ↗</a><br>{{t.generated}} · {{r.generated}} · {{t.notice}}</footer>
 </main></div>

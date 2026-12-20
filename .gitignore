@@ -44,7 +44,10 @@ htmlcov/
 audits/
 results/
 reports/
+/reviewed/
+/reviewed-v*/
 evidence/
+!/src/cyberaudit/evidence/
 exports/
 output/
 outputs/

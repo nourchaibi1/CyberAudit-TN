@@ -2,7 +2,7 @@
 
 CyberAudit-TN helps IT auditors review Windows settings, link technical evidence to Tunisia’s ANCS audit framework and produce reports in English and French.
 
-**Version 0.4.0** · **10 Windows checks** · **296 passing tests** · **99.65% coverage**
+**Version 0.5.0** · **10 Windows checks** · **358 passing tests** · **99.23% coverage**
 
 ![Simulated dashboard showing technical results, draft ANCS mappings and two priority findings](docs/images/simulated-dashboard.png)
 
@@ -98,13 +98,39 @@ Priority findings highlight FAIL and PARTIAL results. Select a card to open the 
 
 Reports show verification recorded in the saved file. Regulatory assessments require manual review. No risk or compliance score is calculated.
 
-**Privacy** — Reports are confidential and are not automatically anonymized. Use a private local folder. Share only reviewed, simulated examples. Run `python examples/build_samples.py` to generate the four sample files in an empty destination alongside the script. Generated HTML and PDFs are ignored by Git.
+**Privacy** — Reports are confidential. Share only reviewed, simulated examples. Run `python examples/build_samples.py` to generate the four sample files alongside the script when those filenames are unused. Git ignores generated HTML and PDFs.
+
+## Evidence integrity and redaction
+
+Use a private local folder. From the directory containing the original Windows audit and its matching ANCS export, record the input files before reporting.
+
+```powershell
+cyberaudit evidence hash --input audit.json
+cyberaudit evidence hash --input audit.json --input mapping.json --manifest baseline.json
+cyberaudit evidence redact --input audit.json --output sanitized-audit.json
+```
+
+Protect a trusted copy of the baseline separately. SHA-256 detects changes when compared with a trusted digest. An unsigned manifest cannot prove authorship or stop someone from replacing both a file and its hash.
+
+Generate a redacted report from the original inputs and verify the final files.
+
+```powershell
+cyberaudit report --input mapping.json --audit-input audit.json --format all --lang fr --output-dir reviewed --redact --trusted-manifest baseline.json --manifest evidence-manifest.json
+cyberaudit evidence verify --manifest evidence-manifest.json
+```
+
+- The report shows the session, original input digests, comparison status and redaction mode. Without `--trusted-manifest`, it labels the hashes as calculated only. A mismatch stops generation.
+- The optional output manifest records relative filenames, types, byte counts, SHA-256 digests, session ID, UTC creation time and application version. Final report hashes stay outside the reports. Keep the manifest beside or above every file it lists. Verification returns 0 for a match, 1 for changed, missing or unreadable files and 2 for invalid input.
+- Strict redaction keeps the Windows family, an exact major release of 10 or 11 and a recognized CPU architecture (AMD64, ARM64 or x86). It masks unknown values, build strings, the Python version and free-text expected and observed values. Technical statuses, control references and recommendations stay intact. Mapping files contain no raw observations.
+- To retain more detail, add `--config policy.json` to `evidence redact` or `report --redact`. A private policy such as `{"mode":"targeted","literals":["EXAMPLE-PC","demo-user"]}` masks whole fields containing configured names or recognized patterns for accounts, hosts, email, IP addresses, paths, credentials and tokens.
+
+Redaction runs before rendering, including both PDFs embedded in HTML. Regenerate existing reports from JSON to redact them. Targeted filtering can miss unfamiliar formats. Neither mode guarantees anonymity. Timestamps, identifiers, filenames and digests may allow correlation. Inspect every copy before sharing. Original files are never overwritten.
 
 ## Technologies and testing
 
 Python and PowerShell run the checks. Typer and Rich provide the command-line interface. Jinja2 and ReportLab use the same Pydantic data and translations. GitHub Actions runs Ruff, Mypy and pytest.
 
-On Windows with Python 3.13.2, **296 tests passed** with **99.65% coverage**, including branches. The suite uses simulated Windows responses. Compatibility across Windows editions still needs live testing.
+On Windows with Python 3.13.2, **358 tests passed** with **99.23% coverage**, including branches. The suite uses simulated Windows responses. Compatibility across Windows editions still needs live testing.
 
 To repeat the tests, run these commands in the project folder with the virtual environment active.
 
