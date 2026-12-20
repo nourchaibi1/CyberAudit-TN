@@ -97,7 +97,7 @@ Current behavior in `integrations/normalizer.py` is confined to one parsed CSV. 
 | Blank ID or differing ID spelling | No exact collapse | Possible duplicates remain counted |
 | Similar native name or category | Keyword suggestion only | Cannot establish equivalence |
 
-The importer does not classify conflicts separately. A passed and failed pair can represent one unresolved control. Current totals describe observations, not unique control coverage. Unredacted report loading rebuilds normalization and duplicate relationships. Redacted JSON lacks raw fields, so link consistency can be checked but original equality cannot be independently re-established. Protect the pre-redaction decision record. A trusted digest is especially important for masked output.
+Standalone CSV import does not classify conflicts separately. The unified command groups comparable opposing results for manual review. A passed and failed pair can represent one unresolved control. Current totals describe observations, not unique control coverage. Unredacted report loading rebuilds normalization and duplicate relationships. Redacted JSON lacks raw fields, so link consistency can be checked but original equality cannot be independently re-established. Protect the pre-redaction decision record. A trusted digest is especially important for masked output.
 
 ## 4. Proposed optional execution architecture
 
@@ -110,15 +110,6 @@ Keep offline import available without any collector. Add a separate opt-in runne
 
 Test denied consent, changed binaries or lists, cancellation, partial or appended exports, warning propagation and offline operation with no third-party tools installed before enabling execution.
 
-## 5. Proposed unified reporting architecture
+## 5. Unified reporting
 
-**Design only.** Keep current native, import and report commands unchanged. Add a separate, opt-in bundle validator and renderer.
-
-1. Create a collection scope before either run with an opaque engagement ID, stable inventory-backed asset ID, shared assessment session UUID, UTC interval and user or machine scope. Record the profile ID for user findings. Avoid hostnames as identity keys.
-2. Bind each original artifact digest and byte length to that scope in a protected collector record. Include actor, start/end, tool and adapter versions, baseline digest, mode, real/simulated flag, native session UUID or import UUID, original CSV digest and transformation history. Native session metadata alone lacks a stable asset binding. An import UUID identifies ingestion only.
-3. Verify each digest and authenticated scope record against a trusted inventory and collection register. Require exact asset and shared session matches, compatible account scope, real/simulated parity and times inside the approved window. Reject missing, ambiguous, stale, reused or contradictory bindings. Never infer identity from filenames, timestamps, identical values or co-location. Legacy evidence without independently verifiable bindings remains separate.
-4. Reference immutable observations by artifact digest, provider and record ID. Link derived redacted artifacts to parents. Use a reviewed, versioned equivalence registry requiring matching setting, effective scope, baseline semantics, expected predicate, units and observation method. Compare normalized values only where a rule exists. A single firewall profile cannot stand in for a native multi-profile assessment.
-5. Show separate source counts and a reconciled control view. Count confirmed equivalent agreements once. Give contradictory comparable evidence one unresolved group with every observation visible and no automatic pass or fail. Keep incomplete and uncertain matches separate for review. Record reviewer decisions, reasons, rule versions and timestamps without overwriting originals.
-6. Render bilingual HTML and PDF from one validated snapshot. Include scope, source limitations, conflicts, duplicate links and provenance. Apply redaction to every output including embedded PDFs. Hash the bundle and derivatives. Preserve existing native ANCS evaluation and all nine references and eleven mappings. Imported rows remain pending for ANCS and ISO even when linked to a native result. Never transfer compliance by equivalence.
-
-Before implementation, test rejection of same-hostname/different-asset, same-asset/different-session, mismatched profiles, unbound CSV, altered digests, mixed simulation and unresolved conflicts. Include regression tests for unchanged standalone reports and native mapping totals.
+See the [implemented evidence and reconciliation workflow](UNIFIED.md) and [framework review queue](FRAMEWORKS.md). The original standalone capture remains separate. A subsequent paired collection tested both providers under one authorized scope.

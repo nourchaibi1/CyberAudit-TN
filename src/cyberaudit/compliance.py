@@ -157,6 +157,21 @@ def load_catalog() -> Catalog:
     return Catalog.model_validate(json.loads(data, object_pairs_hook=unique))
 
 
+def owner_state(
+    ledger: Ledger, key: str, payload: list[object], eligible: bool
+) -> Verification:
+    """Bind a decision to a source, definition and its dependencies."""
+    digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    approval = ledger.verification.get(key)
+    ok = (
+        eligible
+        and approval is not None
+        and approval.decision == "approve"
+        and approval.revision == digest
+    )
+    return Verification(revision=digest, verified=ok)
+
+
 def verify(kb: Catalog, root: Path | None) -> dict[str, Verification]:
     """Only explicit local source directories can supply owner decisions."""
     ledger = Ledger()
@@ -181,23 +196,12 @@ def verify(kb: Catalog, root: Path | None) -> dict[str, Verification]:
     def record(
         key: str, item: Record, dependency: str = "", eligible: bool = True
     ) -> None:
-        payload = [
+        payload: list[object] = [
             kb.source.model_dump(),
             item.model_dump(exclude={"verified"}),
             dependency,
         ]
-        digest = hashlib.sha256(
-            json.dumps(payload, sort_keys=True).encode()
-        ).hexdigest()
-        approval = ledger.verification.get(key)
-        ok = (
-            matched
-            and eligible
-            and approval is not None
-            and approval.decision == "approve"
-            and approval.revision == digest
-        )
-        states[key] = Verification(revision=digest, verified=ok)
+        states[key] = owner_state(ledger, key, payload, matched and eligible)
 
     for control in kb.controls:
         record(control.reference, control)

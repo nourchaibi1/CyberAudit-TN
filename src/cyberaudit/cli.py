@@ -29,9 +29,11 @@ from cyberaudit.integrations.cli import integrations
 from cyberaudit.models import Audit, Finding, Record, Status
 from cyberaudit.reporting.generator import report
 from cyberaudit.review import review
+from cyberaudit.unified.cli import unified
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 app.command()(report)
+app.add_typer(unified, name="unified")
 app.add_typer(integrations, name="integrations")
 app.add_typer(evidence, name="evidence")
 app.add_typer(review, name="review")

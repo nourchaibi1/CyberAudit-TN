@@ -1,8 +1,8 @@
 # Offline assessment imports
 
-See the [real-report validation guide](HARDENINGKITTY_VALIDATION.md) for the tested environment, duplicate review and proposed collection and reporting design.
+See the [real-report validation guide](HARDENINGKITTY_VALIDATION.md) for the tested environment, duplicate review and proposed collection design. For a combined session, see the [unified workflow](UNIFIED.md).
 
-Use only authorized Windows evidence. Supply one unmodified Audit report from one machine and collection session per import. Check that the source contains no appended runs before importing. The CSV does not reliably establish scope. CyberAudit-TN never combines imports or joins them to native results.
+Use only authorized Windows evidence. Supply one unmodified Audit report from one machine and collection session per import. Check that the source contains no appended runs before importing. The CSV does not reliably establish scope. Standalone imports stay separate. The unified workflow requires the original CSV, native JSON and independently trusted collection record.
 
 ## Workflow
 
@@ -58,7 +58,7 @@ ID,Category,Name,Severity,Result,Recommended,TestResult,SeverityFinding,DefaultV
 
 Within one file, an identical nonblank ID and exact equality of **every** original parsed field confirm a duplicate. Compare before redaction. Retain every record and link repeats to the first finding. Counts exclude linked repeats. Distinct records with the same ID count separately and require review. Empty IDs never collapse.
 
-English and French title/category keywords in `integrations/hardeningkitty.py` flag possible native overlaps such as firewall profiles or UAC. These suggestions may miss matches or be overinclusive. No cross-provider equivalence is verified. Imported evidence has no ANCS or ISO assignments.
+English and French title/category keywords in `integrations/hardeningkitty.py` flag possible native overlaps such as firewall profiles or UAC. These suggestions may miss matches or be overinclusive. No cross-provider equivalence is verified. Standalone imports have no regulatory assignments. The unified workflow separately evaluates [draft and verified links](FRAMEWORKS.md).
 
 ## Extending the importer
 

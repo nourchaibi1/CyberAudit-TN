@@ -9,6 +9,7 @@ from cyberaudit.evidence.redaction import Policy
 from cyberaudit.reporting.imported import render
 from cyberaudit.review import unique
 
+from .dependency import inspect_distribution
 from .models import Assessment
 from .registry import ingest_file, providers, read
 
@@ -21,6 +22,26 @@ def available() -> None:
         typer.echo(
             f"{p.name} {p.version} | {p.source} | {', '.join(p.platforms)} | {', '.join(p.formats)} | {p.limitations}"
         )
+
+
+@integrations.command("check")
+def check(root: Path = Path("private/third-party/HardeningKitty-master")) -> None:
+    """Check known distribution hashes offline. No module import or execution."""
+    typer.echo("Offline CSV import available. Automatic execution disabled.")
+    try:
+        typer.echo(inspect_distribution(root))
+    except FileNotFoundError:
+        raise typer.BadParameter(
+            "Optional distribution incomplete or missing. Check --root."
+        ) from None
+    except PermissionError:
+        raise typer.BadParameter(
+            "Read permission denied. Use an authorized local copy."
+        ) from None
+    except (ValueError, OSError):
+        raise typer.BadParameter(
+            "Unrecognized distribution, unsafe path or integrity mismatch."
+        ) from None
 
 
 @integrations.command("import")

@@ -31,6 +31,8 @@ htmlcov/
 *.html
 !/src/cyberaudit/reporting/templates/report.html
 !/src/cyberaudit/reporting/templates/imported.html
+!/src/cyberaudit/reporting/templates/unified.html
+!/src/cyberaudit/reporting/templates/dashboard-style.html
 *.jsonl
 *.ndjson
 *.pdf

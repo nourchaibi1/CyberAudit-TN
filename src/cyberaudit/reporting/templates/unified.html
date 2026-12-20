@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="{{lang}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{{nonce}}'; base-uri 'none'; form-action 'none'">
+<title>CyberAudit-TN · Windows</title>
+<style>{% include 'dashboard-style.html' %}
+main{overflow-wrap:anywhere}
+.stats .card:nth-child(2) b{color:var(--ink)}
+.charts button{display:block;width:100%;padding:5px 0;border:none;text-align:left;font-size:13px}
+.charts button:hover{text-decoration:underline;color:var(--teal)}
+.charts h2{margin-bottom:12px}
+.charts button span{float:right;font-weight:bold}
+summary{display:grid;align-items:center;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;border-top:1px solid var(--line);padding:15px 0}
+summary b:before{content:"+  ";color:var(--teal)}
+details[open] summary b:before{content:"−  "}
+summary small{display:block}
+summary .pill{justify-self:start}
+details dl{background:#f3f8fa;padding:16px;border-radius:8px}
+.tools select{max-width:225px}
+.source{border:0;padding:0;background:transparent}
+section:target{outline:2px solid var(--teal)}
+section[id]{scroll-margin-top:100px}
+.charts .categories{max-height:310px;overflow:auto}
+@media(max-width:850px){summary{grid-template-columns:1fr 1fr}.tools>*{min-width:0;flex:1 1 135px}}
+@media print{.tools{display:none}.charts .categories{max-height:none;overflow:visible}details{break-inside:avoid}summary{display:block}summary b:before{content:""}}
+</style></head><body>
+<header><nav><span class="brand">CyberAudit-TN</span><div class="pair">
+<button lang="fr">Français</button><button lang="en">English</button>
+{% for k,data in pdfs.items() %}<a download="{{k}}.pdf" href="data:application/pdf;base64,{{data}}">PDF {{k|upper}}</a>{% endfor %}
+</div></nav></header>
+{% for v in views %}{% set t=v.t %}
+<main lang="{{v.lang}}" {% if v.lang!=lang %}hidden{% endif %}>
+<div class="head"><div><span class="tag">{{t.sim if b.simulated else t.real}}</span>
+<h1>{{t.title}}</h1><p class="meta">{{b.start.isoformat()}} &nbsp; / &nbsp; {{t.redaction}} · {{t[b.redaction]}}</p></div>
+<div class="stamp">Session<br><small>{{b.session}}</small></div></div>
+<div class="grid stats">{% for label,n in v.metrics %}<div class="card"><small>{{label}}</small><b>{{n}}</b></div>{% endfor %}</div>
+<div class="grid charts">
+{% for key,title,counts in [('status',t.distribution,v.counts),('domain',t.domain,v.domains)] %}
+<section class="card"><h2>{{title}}</h2><div class="categories">
+{% for s,n in counts.most_common() %}<button data-chart="{{key}}" data-key="{{s}}"><span>{{n}}</span>{{t[s] if key=='status' else s}}
+<div class="bar"><div style="width:{{100*n/v.total}}%;background:{{colors[s] if key=='status' else '#08766f'}}"></div></div></button>{% endfor %}
+</div></section>{% endfor %}
+<section class="card"><h2>{{t.review_link}}</h2>{% for k,value in v.frameworks.items() %}
+<button data-chart="framework" data-key="{{k}}"><b>{{'ANCS v3.1' if k=='ANCS' else 'ISO/IEC 27001:2022'}}</b><br>{{value}}</button>{% endfor %}
+<small>{{t.end}}</small></section></div>
+<div class="notes">{{v.notes[0]}} {% if b.language_warning %}{{t.warning}}{% endif %}</div>
+<section class="priority"><h2>{{t.priority}} · {{v.priority|length}}</h2>
+<div class="grid">{% for r in v.priority %}<button class="card jump" style="--tone:{{colors[r.status]}}" data-jump="{{r.uid}}"><span class="pill">{{t[r.status]}}</span><strong>{{name(r,t)}}<small>{{r.provider}} · {{r.control}}</small></strong></button>{% endfor %}</div></section>
+<article><div class="tools"><h2>{{t.details}}</h2><input type="search" placeholder="{{t.search}}" aria-label="{{t.search}}">
+{% for key,label,choices in [('provider',t.provider,{'native':'Native','hardeningkitty':'HardeningKitty'}),('status',t.filter,v.counts),('domain',t.domain,v.domains),('framework',t.framework,{'ANCS':'ANCS','ISO':'ISO 27001'}),('state',t.state,{'verified':t.verified,'draft':t.draft,'unmapped':t.unmapped})] %}
+<select data-filter="{{key}}" aria-label="{{label}}"><option value="">{{label}}</option>{% for x in choices %}<option value="{{x}}">{{t[x] if key=='status' else x if key=='domain' else choices[x]}}</option>{% endfor %}</select>{% endfor %}
+<button class="reset">{{t.reset}}</button></div>
+<div class="tools"><small aria-live="polite">{{t.raw}} · <output></output></small><div class="pair">
+{% for key,label in [('name',t.sort),('provider',t.provider),('status',t.distribution),('domain',t.domain)] %}<button data-sort="{{key}}">{{label}} ↕</button>{% endfor %}</div></div>
+<div class="rows">
+{% for r in v.rows %}
+<details data-uid="{{r.uid}}" data-name="{{name(r,t)}}" data-provider="{{r.provider}}" data-status="{{r.status}}" data-domain="{{category(r,t)}}">
+<summary><b>{{name(r,t)}}<small>{{r.provider}} · {{r.control}}</small></b><span>{{category(r,t)}}</span><span class="pill" style="--tone:{{colors[r.status]}}">{{t[r.status]}}</span>
+<span>{% for link in r.links %}<a class="source" data-framework="{{link.framework}}" data-state="{{'verified' if link.verified else 'draft'}}" href="#{{v.lang}}-{{link.id}}">{{link.framework}} {{link.ref}} · {{t.verified if link.verified else t.draft}}</a><br>{% else %}<small>{{t.unmapped}}</small>{% endfor %}
+{% if r.duplicate_of %}{{t.duplicate}}{% elif r.conflict %}{{t.conflict}}{% elif r.overlap %}{{t.overlap}}{% endif %}</span></summary>
+<dl>{% for key,value in detail(r,t) %}<div><dt>{{key}}</dt><dd>{{value}}</dd></div>{% endfor %}</dl></details>{% endfor %}</div></article>
+<div class="grid lower">{% for link in v.links.values() %}<section class="card" id="{{v.lang}}-{{link.id}}"><h3>{{link_title(link,t)}}</h3>
+<p>{{link.rationale}}</p><b>{{t.applies}}</b> · {{link.applicability}}<p>{{t.bounds}} · {{link.limits}}</p><small>{{t.MANUAL_REVIEW}}</small></section>{% endfor %}</div>
+<section class="card integrity">{% for line in v.meta %}<p>{{line}}</p>{% endfor %}</section></main>{% endfor %}
+<script nonce="{{nonce}}">
+const panels=document.querySelectorAll('main');
+for(const button of document.querySelectorAll('nav button'))button.onclick=()=>{
+ document.documentElement.lang=button.lang;
+ for(const p of panels)p.hidden=p.lang!==button.lang;
+};
+for(const p of panels){
+ const list=p.querySelector('.rows'),rows=Array.from(list.children),q=p.querySelector('input');
+ const filters=Object.fromEntries(Array.from(p.querySelectorAll('select'),s=>[s.dataset.filter,s]));
+ function update(){
+  let n=0;
+  const term=q.value.toLowerCase(),f=filters.framework.value,s=filters.state.value;
+  for(const r of rows){
+   const links=Array.from(r.querySelectorAll('a'));
+   const matches=links.length?links.some(l=>(!f||f===l.dataset.framework)&&(!s||s===l.dataset.state)):!f&&(!s||s==='unmapped');
+   r.hidden=!matches||!['provider','domain','status'].every(k=>!filters[k].value||filters[k].value===r.dataset[k])||!r.textContent.toLowerCase().includes(term);
+   if(!r.hidden)n++;
+  }
+  p.querySelector('output').value=n+' / '+rows.length;
+ }
+ function reset(){q.value='';for(const s of Object.values(filters))s.value='';update()}
+ p.querySelector('.reset').onclick=reset;q.oninput=update;
+ for(const s of Object.values(filters))s.onchange=update;
+ for(const btn of p.querySelectorAll('[data-chart]'))btn.onclick=()=>{reset();filters[btn.dataset.chart].value=btn.dataset.key;update();p.querySelector('article').scrollIntoView()};
+ for(const btn of p.querySelectorAll('[data-jump]'))btn.onclick=()=>{reset();const r=rows.find(x=>x.dataset.uid===btn.dataset.jump);r.open=true;r.scrollIntoView({block:'center'})};
+ for(const btn of p.querySelectorAll('[data-sort]'))btn.onclick=()=>{
+  const k=btn.dataset.sort,dir=btn.dataset.dir==='1'?-1:1;btn.dataset.dir=dir;
+  rows.sort((a,b)=>dir*a.dataset[k].localeCompare(b.dataset[k],p.lang));for(const r of rows)list.append(r)
+ };
+ let opened=[];
+ window.addEventListener('beforeprint',()=>{opened=rows.filter(r=>!r.open);for(const r of opened)r.open=true});
+ window.addEventListener('afterprint',()=>{for(const r of opened)r.open=false});
+ update()
+}
+</script></body></html>
