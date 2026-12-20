@@ -1,39 +1,36 @@
-﻿# CyberAudit-TN
+# CyberAudit-TN
 
-CyberAudit-TN helps IT auditors review Windows settings, link technical evidence to Tunisiaâ€™s ANCS audit framework and produce reports in English and French.
+CyberAudit-TN is a cybersecurity and IT audit automation tool designed to simplify security assessments, identify configuration weaknesses and support evidence-based auditing.
 
-**Version 0.5.0** Â· **10 Windows checks** Â· **358 passing tests** Â· **99.23% coverage**
+It combines automated security checks, regulatory control mapping, evidence integrity verification and interactive reporting to help IT auditors reduce manual work and make informed decisions.
+
+**Version 0.5.0 | 358 passing tests | 99.23% code coverage**
 
 ![Windows audit dashboard](docs/images/image.png)
 
-The project owner verified **9 ANCS references** and **11 mappings** locally. This review confirms the citations and the relevance of each link. It does not certify a computer's compliance.
+## Features
 
-## Why I built it
+- 10 automated Windows security checks.
+- 9 locally verified ANCS references and 11 technical mappings.
+- Interactive HTML dashboard with charts, filters and expandable findings.
+- Downloadable French and English PDF reports.
+- SHA-256 evidence integrity verification.
+- Configurable sensitive information redaction.
+- Offline and read-only security assessments.
 
-Manual Windows reviews often involve checking several settings screens and copying results into audit notes. I built CyberAudit-TN to make that work repeatable and keep each observation alongside its assessment.
+## Windows Audit Coverage
 
-IT auditors can use the JSON export to document findings and follow up on missing evidence. Security teams can review settings that fall outside the project baseline. For example, the tool summarizes local administrator membership and leaves the decision about who needs access to the auditor.
+| Security domain | Current checks |
+|---|---|
+| Endpoint protection | Microsoft Defender |
+| Network security | Windows Firewall, SMBv1, Remote Desktop |
+| Identity and access | UAC, password policy, account lockout, local administrators |
+| Data protection | BitLocker |
+| Patch management | Windows Update |
 
-## Windows checks available today
+## Installation
 
-| Check | What it reviews |
-| --- | --- |
-| Microsoft Defender | Antivirus and real-time protection |
-| Windows Firewall | Domain, Private and Public profiles |
-| SMBv1 | Whether the server allows this older file-sharing protocol |
-| User Account Control | Whether UAC is enabled and how administrators are prompted |
-| Password policy | Minimum password length |
-| Account lockout | Failed sign-in limit and lockout duration |
-| Local administrators | Group membership summary for manual review |
-| BitLocker | Protection of the Windows system drive |
-| Windows Update | Automatic update policy and service settings |
-| Remote Desktop | Remote access settings and Network Level Authentication |
-
-## Quick start
-
-### Install on Windows
-
-With Git and Python 3.11 or newer installed, open PowerShell.
+Requirements: Windows, Git and Python 3.11+.
 
 ```powershell
 git clone https://github.com/nourchaibi1/CyberAudit-TN.git
@@ -41,115 +38,65 @@ cd CyberAudit-TN
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -c constraints-dev.txt -e .
-cyberaudit doctor
 ```
 
-### Run a local audit
+## Quick Start
 
-Only review a computer you have permission to audit. The tool uses your current permissions and does not change Windows settings or request administrator access.
-
-```powershell
-cyberaudit checks list --native
-cyberaudit scan --local --native
-```
-
-Include `--native` for Windows checks. Without it, the command only checks the operating system and Python runtime. Review the status table even when the command exits successfully.
-
-### Export JSON results
-
-To save results during the review, run this command in a private folder with an unused filename.
+### Run a security audit
 
 ```powershell
 cyberaudit scan --local --native --output audit.json
 ```
 
-The JSON file contains session details, runtime results, Windows observations and counts by status. Keep real audit results out of public repositories.
-
-### Map saved Windows results to ANCS
-
-The offline mapper connects existing Windows observations to the ANCS audit reference v3.1 dated 18 September 2023. It reads a saved native export without repeating the audit.
+### Map findings to ANCS controls
 
 ```powershell
-cyberaudit compliance list
-cyberaudit compliance map --input audit.json
 cyberaudit compliance map --input audit.json --output mapping.json
 ```
 
-The export includes printed pages, rationale, limitations and the original technical status. For example, one local administrator observation supports two separate reviews of access rights and privileged access. Missing observations remain `NOT_ASSESSED`. Every control requires manual review, even when a check passes. The tool produces no overall compliance percentage.
-
-A fresh clone shows all mappings as drafts because the source PDFs and verification decisions stay private. They remain drafts until the owner verifies the local source and approves the references and mappings. Add `--sources docs/sources` to either command to apply those decisions. See the [review workflow](docs/REGULATORY_KNOWLEDGE_BASE.md).
-
-## Offline reports
-
-Install or refresh the package from the project folder with the virtual environment active. Use the mapping JSON from the previous step as input.
+### Generate HTML and PDF reports
 
 ```powershell
-python -m pip install -c constraints-dev.txt -e .
-cyberaudit report --input mapping.json --format html --lang en --output audit-en.html
-cyberaudit report --input mapping.json --format pdf --lang fr --output audit-fr.pdf
-cyberaudit report --input mapping.json --audit-input audit.json --format all --lang fr --output-dir reports
+cyberaudit report --input mapping.json --audit-input audit.json --format all --lang en --output-dir reports --redact
 ```
 
-Choose `en` or `fr` for either format. The combined command creates `audit-fr.html`, `audit-fr.pdf` and `audit-en.pdf`. Each HTML file works on its own. Open it in a browser to switch languages, search, sort, filter, expand evidence, print or download either embedded PDF. Printing and downloads include the full report. Existing files are protected.
-
-The mapping file contains statuses and collection times. Add `--audit-input` with the matching original Windows export to include expected and observed values, environment details and the session start. Otherwise, the report labels missing text and uses the earliest available observation time. Evidence stays in its original language.
-
-Priority findings highlight FAIL and PARTIAL results. Select a card to open the evidence. Each check counts once, even when linked to several controls. ANCS citations open the public reference online. All other report features work offline.
-
-Reports show verification recorded in the saved file. Regulatory assessments require manual review. No risk or compliance score is calculated.
-
-**Privacy** â€” Reports are confidential. Share only reviewed, simulated examples. Run `python examples/build_samples.py` to generate the four sample files alongside the script when those filenames are unused. Git ignores generated HTML and PDFs.
-
-## Evidence integrity and redaction
-
-Use a private local folder. From the directory containing the original Windows audit and its matching ANCS export, record the input files before reporting.
+### Open the interactive dashboard
 
 ```powershell
-cyberaudit evidence hash --input audit.json
-cyberaudit evidence hash --input audit.json --input mapping.json --manifest baseline.json
-cyberaudit evidence redact --input audit.json --output sanitized-audit.json
+Invoke-Item .\reports\audit-en.html
 ```
 
-Protect a trusted copy of the baseline separately. SHA-256 detects changes when compared with a trusted digest. An unsigned manifest cannot prove authorship or stop someone from replacing both a file and its hash.
+## Technologies
 
-Generate a redacted report from the original inputs and verify the final files.
+- **Audit engine:** Python, PowerShell
+- **CLI:** Typer, Rich
+- **Data validation:** Pydantic
+- **Reporting:** Jinja2, ReportLab, HTML, CSS, JavaScript
+- **Evidence integrity:** SHA-256
+- **Quality assurance:** Pytest, Ruff, Mypy, GitHub Actions
 
-```powershell
-cyberaudit report --input mapping.json --audit-input audit.json --format all --lang fr --output-dir reviewed --redact --trusted-manifest baseline.json --manifest evidence-manifest.json
-cyberaudit evidence verify --manifest evidence-manifest.json
-```
+## Roadmap
 
-- The report shows the session, original input digests, comparison status and redaction mode. Without `--trusted-manifest`, it labels the hashes as calculated only. A mismatch stops generation.
-- The optional output manifest records relative filenames, types, byte counts, SHA-256 digests, session ID, UTC creation time and application version. Final report hashes stay outside the reports. Keep the manifest beside or above every file it lists. Verification returns 0 for a match, 1 for changed, missing or unreadable files and 2 for invalid input.
-- Strict redaction keeps the Windows family, an exact major release of 10 or 11 and a recognized CPU architecture (AMD64, ARM64 or x86). It masks unknown values, build strings, the Python version and free-text expected and observed values. Technical statuses, control references and recommendations stay intact. Mapping files contain no raw observations.
-- To retain more detail, add `--config policy.json` to `evidence redact` or `report --redact`. A private policy such as `{"mode":"targeted","literals":["EXAMPLE-PC","demo-user"]}` masks whole fields containing configured names or recognized patterns for accounts, hosts, email, IP addresses, paths, credentials and tokens.
+CyberAudit-TN aims to evolve into a modular IT audit automation platform with broader security assessment coverage.
 
-Redaction runs before rendering, including both PDFs embedded in HTML. Regenerate existing reports from JSON to redact them. Targeted filtering can miss unfamiliar formats. Neither mode guarantees anonymity. Timestamps, identifiers, filenames and digests may allow correlation. Inspect every copy before sharing. Original files are never overwritten.
+- ISO/IEC 27001:2022 regulatory control mapping.
+- Expanded Windows auditing covering authentication, privileges, encryption, backups, network security, event logging, patch management, application security and system hardening.
+- Integration with Microsoft Security Compliance Toolkit, Policy Analyzer and CIS assessment tools.
+- Risk assessment and remediation prioritization.
+- Unified one-command audit workflow.
+- Native Linux security assessments.
+- Future network, cloud and multi-system auditing.
 
-## Technologies and testing
+## Security and Limitations
 
-Python and PowerShell run the checks. Typer and Rich provide the command-line interface. Jinja2 and ReportLab use the same Pydantic data and translations. GitHub Actions runs Ruff, Mypy and pytest.
+CyberAudit-TN is designed for authorized defensive auditing. It performs read-only assessments without automatic privilege escalation or system modifications.
 
-On Windows with Python 3.13.2, **358 tests passed** with **99.23% coverage**, including branches. The suite uses simulated Windows responses. Compatibility across Windows editions still needs live testing.
+Regulatory mappings support human auditors and do not establish official compliance or certification. New installations display draft mappings until source verification is completed.
 
-To repeat the tests, run these commands in the project folder with the virtual environment active.
+Evidence hashing requires a trusted reference digest, and redaction does not guarantee complete anonymity.
 
-```powershell
-python -m pip install -c constraints-dev.txt -e ".[dev]"
-pytest
-```
+## Author
 
-The optional browser check requires installed Chrome and the generated samples. Install Playwright with `python -m pip install -e ".[browser]"` and run `python tools/check_reports.py examples .venv/browser-review`. This check runs separately from pytest.
+**Nwira**
 
-## Current limitations
-
-- Native checks cover the local Windows computer only. Linux currently has a manual questionnaire.
-- Missing features or limited permissions can leave a check unassessed. Review these separately from confirmed failures.
-- The baseline is specific to this project. Results do not certify compliance with ANCS requirements or ISO/IEC 27001.
-- Findings require human review. The tool does not apply fixes.
-
-## Planned improvements
-
-- Add native Linux support.
-- Extend mapping to Tunisian legislation and independent ISO/IEC 27001 references after source review.
-- Add risk scoring that auditors can adjust for business impact.
+Independent cybersecurity and IT audit engineering project.
