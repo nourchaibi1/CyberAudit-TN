@@ -22,11 +22,10 @@ LEFT = 42
 WIDTH = W - 2 * LEFT
 
 
-class Document:
+class Surface:
     """Coordinate A4 page headers, evidence breaks and footer placement."""
 
-    def __init__(self, r: Review, lang: str):
-        self.r = r
+    def __init__(self, lang: str, simulated: bool):
         self.t = messages(lang)
         self.stream = BytesIO()
         fonts = Path(reportlab.__file__).parent / "fonts"
@@ -36,7 +35,7 @@ class Document:
         self.c = Canvas(self.stream, pagesize=A4, pageCompression=1)
         self.c.setTitle(self.t["title"])
         self.c.setAuthor("CyberAudit-TN")
-        self.tag = self.t["sim" if r.simulated else "real"]
+        self.tag = self.t["sim" if simulated else "real"]
         self.y = 0.0
         self.section = ""
 
@@ -74,6 +73,12 @@ class Document:
                 used += w
             out.append(line)
         return out
+
+
+class Document(Surface):
+    def __init__(self, r: Review, lang: str):
+        super().__init__(lang, r.simulated)
+        self.r = r
 
     def page(self, heading: str) -> None:
         self.c.showPage()

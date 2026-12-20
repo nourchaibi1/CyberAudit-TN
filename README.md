@@ -1,36 +1,20 @@
 # CyberAudit-TN
 
-CyberAudit-TN is a cybersecurity and IT audit automation tool designed to simplify security assessments, identify configuration weaknesses and support evidence-based auditing.
+**v0.6.0 · 394 tests passed · 99.01% coverage**
 
-It combines automated security checks, regulatory control mapping, evidence integrity verification and interactive reporting to help IT auditors reduce manual work and make informed decisions.
-
-**Version 0.5.0 | 358 passing tests | 99.23% code coverage**
+CyberAudit-TN runs read-only Windows checks and imports authorized assessment evidence offline. It produces interactive HTML and downloadable French and English PDFs with configurable redaction and SHA-256 integrity verification.
 
 ![Windows audit dashboard](docs/images/image.png)
 
-## Features
+## What runs locally
 
-- 10 automated Windows security checks.
-- 9 locally verified ANCS references and 11 technical mappings.
-- Interactive HTML dashboard with charts, filters and expandable findings.
-- Downloadable French and English PDF reports.
-- SHA-256 evidence integrity verification.
-- Configurable sensitive information redaction.
-- Offline and read-only security assessments.
+- **Native checks.** Ten checks cover Defender, Firewall, SMBv1, Remote Desktop, UAC, password and lockout policies, local administrators, BitLocker and Windows Update. The ANCS catalog contains nine locally verified references and eleven mappings. New installations show draft mappings until source verification.
+- **Imported assessments.** The [HardeningKitty importer](docs/INTEGRATIONS.md) reads an existing Audit CSV. It preserves source verdicts, flags missing or inferred evidence and generates separate reports. Imported findings receive no automatic regulatory mappings.
+- **Planned orchestration.** [Authorized tool execution and unified reporting](docs/HARDENINGKITTY_VALIDATION.md#4-proposed-optional-execution-architecture) are proposals. CyberAudit-TN does not install or run HardeningKitty.
 
-## Windows Audit Coverage
+## Install on Windows
 
-| Security domain | Current checks |
-|---|---|
-| Endpoint protection | Microsoft Defender |
-| Network security | Windows Firewall, SMBv1, Remote Desktop |
-| Identity and access | UAC, password policy, account lockout, local administrators |
-| Data protection | BitLocker |
-| Patch management | Windows Update |
-
-## Installation
-
-Requirements: Windows, Git and Python 3.11+.
+Use Python 3.11 or later and Git.
 
 ```powershell
 git clone https://github.com/nourchaibi1/CyberAudit-TN.git
@@ -40,63 +24,38 @@ python -m venv .venv
 python -m pip install -c constraints-dev.txt -e .
 ```
 
-## Quick Start
-
-### Run a security audit
+## Native audit
 
 ```powershell
 cyberaudit scan --local --native --output audit.json
-```
-
-### Map findings to ANCS controls
-
-```powershell
 cyberaudit compliance map --input audit.json --output mapping.json
-```
-
-### Generate HTML and PDF reports
-
-```powershell
 cyberaudit report --input mapping.json --audit-input audit.json --format all --lang en --output-dir reports --redact
-```
-
-### Open the interactive dashboard
-
-```powershell
 Invoke-Item .\reports\audit-en.html
 ```
 
-## Technologies
+## Import an authorized CSV
 
-- **Audit engine:** Python, PowerShell
-- **CLI:** Typer, Rich
-- **Data validation:** Pydantic
-- **Reporting:** Jinja2, ReportLab, HTML, CSS, JavaScript
-- **Evidence integrity:** SHA-256
-- **Quality assurance:** Pytest, Ruff, Mypy, GitHub Actions
+Run in a private folder with fresh output names. Add `--language-warning` to the import if the collection log recorded one.
 
-## Roadmap
+```powershell
+cyberaudit integrations import --provider hardeningkitty --input audit.csv --output imported.json --redact
+cyberaudit integrations report --input imported.json --output-dir imported-reports --lang fr
+cyberaudit evidence verify --manifest imported-reports-manifest.json
+```
 
-CyberAudit-TN aims to evolve into a modular IT audit automation platform with broader security assessment coverage.
+## Field validation
 
-- ISO/IEC 27001:2022 regulatory control mapping.
-- Expanded Windows auditing covering authentication, privileges, encryption, backups, network security, event logging, patch management, application security and system hardening.
-- Integration with Microsoft Security Compliance Toolkit, Policy Analyzer and CIS assessment tools.
-- Risk assessment and remediation prioritization.
-- Unified one-command audit workflow.
-- Native Linux security assessments.
-- Future network, cloud and multi-system auditing.
+One non-admin HardeningKitty 0.9.4 user audit on French Windows yielded 56 rows. All 560 source fields matched the unredacted import. Both report languages, embedded PDFs, strict redaction and manifests were verified.
 
-## Security and Limitations
+| Source verdict | Pass | Fail | Manual review | Unknown |
+|---|---:|---:|---:|---:|
+| Passed (4) | 2 | 0 | 2 | 0 |
+| Failed (52) | 0 | 3 | 38 | 11 |
 
-CyberAudit-TN is designed for authorized defensive auditing. It performs read-only assessments without automatic privilege escalation or system modifications.
+Forty results used populated baseline defaults and eleven lacked observed values. The collector warned about language-dependent checks. Verify the three remaining deviations locally. This single profile cannot establish machine-wide security or regulatory compliance.
 
-Regulatory mappings support human auditors and do not establish official compliance or certification. New installations display draft mappings until source verification is completed.
-
-Evidence hashing requires a trusted reference digest, and redaction does not guarantee complete anonymity.
+Protect trusted hashes separately and review redacted files before sharing.
 
 ## Author
 
 **Nwira**
-
-Independent cybersecurity and IT audit engineering project.

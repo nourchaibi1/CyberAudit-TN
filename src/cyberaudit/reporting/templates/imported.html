@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{lang}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{{nonce}}'; base-uri 'none'; form-action 'none'">
+<title>CyberAudit-TN · {{a.provider}}</title>
+<style>
+body{margin:0 auto;max-width:960px;padding:24px;background:#edf3f6;color:#102940;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{background:#102940;color:white;padding:26px;border-radius:14px}
+nav,form{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+a,button,input,select{border:1px solid #b2cad2;border-radius:8px;padding:9px 16px;font:inherit;background:white;color:#075f59}
+a,button{cursor:pointer} h1{font-size:25px;margin:12px 0;color:#74e4cc}
+article{background:white;padding:18px 24px;margin:14px 0;border-radius:10px;border-left:5px solid #08766f;white-space:pre-wrap}
+article[data-status=fail]{border-color:#b72b42}
+article[data-status=review]{border-color:#a76108}
+article[data-status=unknown],article[data-status=na],article[data-status=error]{border-color:#60758a}
+strong{display:block;margin-bottom:8px} small{color:#d4e4ef}
+</style>
+<nav><button lang="fr">Français</button><button lang="en">English</button>
+{% for name,data in pdfs.items() %}<a download="{{name}}" href="data:application/pdf;base64,{{data}}">PDF {{name[:2]|upper}}</a>{% endfor %}</nav>
+{% for k,(t,summary) in views.items() %}
+<main lang="{{k}}" {% if k!=lang %}hidden{% endif %}>
+<header>CyberAudit-TN &nbsp; / &nbsp; {{a.provider}} &nbsp; / &nbsp; {{t.sim if a.simulated else t.real}}
+<h1>{{summary[0]}}</h1>
+{% for s in summary[1:] %}<div>{{s}}</div>{% endfor %}
+<small>CSV SHA-256 · {{a.source.sha256}}</small></header>
+<form><input type="search" aria-label="{{t.search}}" placeholder="{{t.search}}"><select aria-label="{{t.all}}"><option value="">{{t.all}}</option>{% for status in counts %}<option value="{{status}}">{{t[status]}}</option>{% endfor %}</select></form>
+{% for r in rows %}{% set lines=details(r,t) %}
+<article data-status="{{r.status}}"><strong>{{lines[0]}}</strong>{{lines[1:]|join('\n')}}</article>
+{% endfor %}</main>
+{% endfor %}
+<script nonce="{{nonce}}">
+const panels=document.querySelectorAll('main');
+for(const b of document.querySelectorAll('button')) b.onclick=()=>{
+ document.documentElement.lang=b.lang;
+ for(const p of panels)p.hidden=p.lang!==b.lang;
+};
+for(const p of panels){
+ const form=p.querySelector('form'),[query,status]=form.elements;
+ form.onsubmit=e=>e.preventDefault();
+ form.oninput=()=>{
+ const term=query.value.toLowerCase();
+ for(const row of p.querySelectorAll('article')) row.hidden=!!(status.value&&row.dataset.status!==status.value)||!row.textContent.toLowerCase().includes(term);
+ };
+}
+</script></html>

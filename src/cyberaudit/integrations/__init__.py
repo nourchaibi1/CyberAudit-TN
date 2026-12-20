@@ -1,0 +1,1 @@
+"""Offline assessment adapters."""

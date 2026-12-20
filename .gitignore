@@ -30,6 +30,7 @@ htmlcov/
 !/src/cyberaudit/reporting/translations/fr.json
 *.html
 !/src/cyberaudit/reporting/templates/report.html
+!/src/cyberaudit/reporting/templates/imported.html
 *.jsonl
 *.ndjson
 *.pdf
@@ -52,6 +53,8 @@ exports/
 output/
 outputs/
 private/
+/third-party/
+HardeningKitty-*.zip
 audit-results/
 audit_results/
 audit*.txt
