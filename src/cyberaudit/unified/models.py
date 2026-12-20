@@ -71,6 +71,8 @@ class Scope(Frozen):
 
 
 class Link(Frozen):
+    summary: tuple[str, str] | None = None
+    french: tuple[str, str, str] | None = None
     id: str
     framework: Literal["ANCS", "ISO"]
     ref: str

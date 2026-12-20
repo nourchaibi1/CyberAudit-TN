@@ -2,11 +2,11 @@
 
 The packaged JSON catalog covers the ANCS reference v3.1 only. Its identifiers come from the column labelled “Réf ISO 27002” in that document. No independent ISO or legal mappings are included.
 
-For unified sessions, see [framework extensions and the draft review queue](FRAMEWORKS.md). These reuse the owner decision schema while keeping the native catalog and ledger separate from proposals.
+For unified sessions, see [framework extensions and mapping review](FRAMEWORKS.md). These reuse the owner decision schema while keeping the native catalog and ledger separate from proposals.
 
 ## Private workspace
 
-Git ignores the entire `docs/sources/` tree, including hidden files and extracted text. Keep it in a private workspace. Never force-add its contents or upload them as CI artifacts. Git ignore rules do not encrypt files or prevent access by other users.
+Git ignores the `docs/sources/` tree except for the [public decree transcription](SOURCES.md). Keep it in a private workspace. Never force-add its contents or upload them as CI artifacts. Git ignore rules do not encrypt files or prevent access by other users.
 
 | Local directory | Purpose |
 | --- | --- |

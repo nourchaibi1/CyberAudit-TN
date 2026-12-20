@@ -43,7 +43,7 @@ section[id]{scroll-margin-top:100px}
 </div></section>{% endfor %}
 <section class="card"><h2>{{t.review_link}}</h2>{% for k,value in v.frameworks.items() %}
 <button data-chart="framework" data-key="{{k}}"><b>{{'ANCS v3.1' if k=='ANCS' else 'ISO/IEC 27001:2022'}}</b><br>{{value}}</button>{% endfor %}
-<small>{{t.end}}</small></section></div>
+<small>{{t.end}} {{t.boundary}}</small></section></div>
 <div class="notes">{{v.notes[0]}} {% if b.language_warning %}{{t.warning}}{% endif %}</div>
 <section class="priority"><h2>{{t.priority}} · {{v.priority|length}}</h2>
 <div class="grid">{% for r in v.priority %}<button class="card jump" style="--tone:{{colors[r.status]}}" data-jump="{{r.uid}}"><span class="pill">{{t[r.status]}}</span><strong>{{name(r,t)}}<small>{{r.provider}} · {{r.control}}</small></strong></button>{% endfor %}</div></section>
@@ -61,7 +61,7 @@ section[id]{scroll-margin-top:100px}
 {% if r.duplicate_of %}{{t.duplicate}}{% elif r.conflict %}{{t.conflict}}{% elif r.overlap %}{{t.overlap}}{% endif %}</span></summary>
 <dl>{% for key,value in detail(r,t) %}<div><dt>{{key}}</dt><dd>{{value}}</dd></div>{% endfor %}</dl></details>{% endfor %}</div></article>
 <div class="grid lower">{% for link in v.links.values() %}<section class="card" id="{{v.lang}}-{{link.id}}"><h3>{{link_title(link,t)}}</h3>
-<p>{{link.rationale}}</p><b>{{t.applies}}</b> · {{link.applicability}}<p>{{t.bounds}} · {{link.limits}}</p><small>{{t.MANUAL_REVIEW}}</small></section>{% endfor %}</div>
+{% for label,value in v.details(link) %}<p><b>{{label}}</b> · {{value}}</p>{% endfor %}<small>{{t.MANUAL_REVIEW}}</small></section>{% endfor %}</div>
 <section class="card integrity">{% for line in v.meta %}<p>{{line}}</p>{% endfor %}</section></main>{% endfor %}
 <script nonce="{{nonce}}">
 const panels=document.querySelectorAll('main');
@@ -74,13 +74,22 @@ for(const p of panels){
  const filters=Object.fromEntries(Array.from(p.querySelectorAll('select'),s=>[s.dataset.filter,s]));
  function update(){
   let n=0;
+  const visible=new Set();
   const term=q.value.toLowerCase(),f=filters.framework.value,s=filters.state.value;
   for(const r of rows){
    const links=Array.from(r.querySelectorAll('a'));
-   const matches=links.length?links.some(l=>(!f||f===l.dataset.framework)&&(!s||s===l.dataset.state)):!f&&(!s||s==='unmapped');
+   for(const l of links){
+    l.hidden=!!((f&&f!==l.dataset.framework)||(s&&s!==l.dataset.state));
+    l.nextElementSibling.hidden=l.hidden;
+   }
+   const matches=links.length?links.some(l=>!l.hidden):!f&&(!s||s==='unmapped');
    r.hidden=!matches||!['provider','domain','status'].every(k=>!filters[k].value||filters[k].value===r.dataset[k])||!r.textContent.toLowerCase().includes(term);
-   if(!r.hidden)n++;
+   if(!r.hidden){
+    n++;
+    for(const l of links)if(!l.hidden)visible.add(l.hash.slice(1));
+   }
   }
+  for(const card of p.querySelectorAll('.lower section'))card.hidden=!visible.has(card.id);
   p.querySelector('output').value=n+' / '+rows.length;
  }
  function reset(){q.value='';for(const s of Object.values(filters))s.value='';update()}

@@ -1,6 +1,6 @@
 # CyberAudit-TN
 
-**v0.7.0 · 433 tests passed · 99.03% coverage**
+**v0.8.0 · 436 tests passed · 99.05% coverage**
 
 CyberAudit-TN runs read-only Windows checks and imports authorized assessment evidence offline. It produces interactive HTML and downloadable French and English PDFs with configurable redaction and SHA-256 integrity verification.
 
@@ -8,10 +8,12 @@ CyberAudit-TN runs read-only Windows checks and imports authorized assessment ev
 
 ## What runs locally
 
-- **Native checks.** Ten checks cover Defender, Firewall, SMBv1, Remote Desktop, UAC, password and lockout policies, local administrators, BitLocker and Windows Update. The ANCS catalog contains nine locally verified references and eleven mappings. New installations show draft mappings until source verification.
+- **Native checks.** Ten checks cover Defender, Firewall, SMBv1, Remote Desktop, UAC, password and lockout policies, local administrators, BitLocker and Windows Update. The native catalog covers nine ANCS references.
 - **Optional imports.** The [HardeningKitty importer](docs/INTEGRATIONS.md) preserves source verdicts and flags missing or inferred evidence. Automatic HardeningKitty execution is disabled. Supply an existing authorized Audit CSV.
 - **Unified Windows dashboard.** [Combine authorized evidence](docs/UNIFIED.md) using an independently trusted scope record. Explore provider results, conflicts and evidence links in an offline bilingual dashboard.
-- **Framework review.** [Five additional ANCS mappings](docs/FRAMEWORKS.md) remain draft pending owner approval. Independent ISO/IEC 27001:2022 mapping awaits authorized source material.
+- **Framework review.** The [reviewed inventory](docs/FRAMEWORKS.md) links 16 mappings to 10 ANCS controls and 15 mappings to 8 ISO/IEC 27001:2022 Annex A controls. Filter each framework separately. Verification requires [local sources and private approvals](docs/SOURCES.md). Technical results establish neither regulatory compliance nor ISO certification.
+
+**Planned work** includes broader assessment coverage. The implemented workflow targets Windows.
 
 ## Install on Windows
 

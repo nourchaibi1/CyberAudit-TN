@@ -18,6 +18,7 @@ from cyberaudit.evidence.integrity import digest, local
 from cyberaudit.integrations.dependency import BASELINE
 from cyberaudit.models import Record
 
+from . import annex
 from .models import Dataset, Hash, Link, Observation, Version
 
 
@@ -117,22 +118,102 @@ class ISOCatalog(Record):
         return self
 
 
-class Rule(Record):
+class Selector(Record):
+    versions: tuple[Version, ...] = ()
     provider: Literal["native", "hardeningkitty"]
     control: str
     version: str | None = None
     baseline: Hash | None = None
     target: str | None = None
-    link: Link
 
     def matches(self, b: Dataset, r: Observation) -> bool:
         return (
             self.provider == r.provider
             and self.control == r.control
+            and (not self.versions or r.version in self.versions)
             and (not self.version or self.version == r.version)
             and (not self.baseline or self.baseline == b.baseline)
             and (not self.target or self.target == r.expected)
         )
+
+
+class Rule(Selector):
+    link: Link
+
+
+def annex_rules(ledger: Ledger, states: dict[str, Verification]) -> list[Rule]:
+    rules: list[Rule] = []
+    for ref, (page, en, fr) in annex.CONTROLS.items():
+        states[ref] = owner_state(
+            ledger, ref, [annex.EDITION, annex.SOURCE, ref, page, en, fr], True
+        )
+
+    def add(
+        key: str,
+        ref: str,
+        rule: Selector,
+        reason: str,
+        limits: str,
+        applies: str,
+        french: tuple[str, str, str],
+    ) -> None:
+        page, en, fr = annex.CONTROLS[ref]
+        parent = states[ref]
+        revision: list[object] = [
+            parent.revision,
+            key,
+            rule.model_dump(),
+            reason,
+            limits,
+            applies,
+            french,
+            "supporting",
+        ]
+        state = states[key] = owner_state(ledger, key, revision, parent.verified)
+        link = Link(
+            id=key,
+            framework="ISO",
+            ref=ref,
+            pages=str(page),
+            summary=(en, fr),
+            french=french,
+            rationale=reason,
+            limits=limits,
+            applicability=applies,
+            relevance="supporting",
+            verified=state.verified,
+            revision=state.revision,
+        )
+        rules.append(Rule(**rule.model_dump(), link=link))
+
+    for key, control, ref, reason, raison, limits, limites in annex.WINDOWS:
+        add(
+            key,
+            ref,
+            Selector(provider="native", control=control, versions=annex.NATIVE),
+            reason,
+            limits,
+            "Windows · " + control,
+            (raison, limites, "Windows · " + control),
+        )
+    for p in proposals():
+        key, ref = annex.OFFICE[p.id]
+        add(
+            key,
+            ref,
+            Selector(
+                provider=p.provider,
+                control=p.control,
+                version=p.version,
+                baseline=p.baseline,
+                target=p.target,
+            ),
+            p.rationale,
+            p.limits,
+            p.applicability,
+            annex.french(p.id),
+        )
+    return rules
 
 
 def inventory(root: Path | None) -> tuple[list[Rule], dict[str, Verification]]:
@@ -187,10 +268,22 @@ def inventory(root: Path | None) -> tuple[list[Rule], dict[str, Verification]]:
     )
     for p in proposals():
         parent = states[p.ref] if p.ref in states else extra[p.ref]
+        summary = {
+            "8.7": (
+                "Review malware prevention.",
+                "Examiner la prévention des logiciels malveillants.",
+            ),
+            "8.9": (
+                "Review configuration oversight.",
+                "Examiner le suivi des configurations.",
+            ),
+            "8.15": ("Review event handling.", "Examiner la gestion des journaux."),
+        }[p.ref]
+        french = annex.french(p.id)
         state = owner_state(
             ledger,
             p.id,
-            [kb.source.model_dump(), p.model_dump(), parent.revision],
+            [kb.source.model_dump(), p.model_dump(), parent.revision, summary, french],
             matched and parent.verified,
         )
         extra[p.id] = state
@@ -203,6 +296,8 @@ def inventory(root: Path | None) -> tuple[list[Rule], dict[str, Verification]]:
                 target=p.target,
                 link=Link(
                     id=p.id,
+                    summary=summary,
+                    french=french,
                     framework="ANCS",
                     ref=p.ref,
                     pages=str(p.page),
@@ -250,6 +345,10 @@ def inventory(root: Path | None) -> tuple[list[Rule], dict[str, Verification]]:
                         ),
                     )
                 )
+    elif root:
+        source = root / "iso/ISO27001-2022.pdf"
+        if source.is_file() and digest(source).sha256 == annex.SOURCE:
+            rules.extend(annex_rules(ledger, extra))
     return rules, states | extra
 
 

@@ -222,8 +222,16 @@ def sanitize(bundle: Dataset, policy: Policy) -> Dataset:
         links = tuple(
             link.model_copy(
                 update={
-                    k: policy.clean(getattr(link, k))
-                    for k in ("rationale", "limits", "applicability")
+                    "summary": tuple(policy.clean(x) for x in link.summary)
+                    if link.summary
+                    else None,
+                    "french": tuple(policy.clean(x) for x in link.french)
+                    if link.french
+                    else None,
+                    **{
+                        k: policy.clean(getattr(link, k))
+                        for k in ("rationale", "limits", "applicability")
+                    },
                 }
             )
             if link.framework == "ISO"

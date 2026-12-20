@@ -21,7 +21,10 @@ coverage.xml
 htmlcov/
 
 # Private regulatory sources, extracts, source index and owner decisions
-/docs/sources/
+/docs/sources/*
+!/docs/sources/public/
+/docs/sources/public/*
+!/docs/sources/public/Decret_Loi_2023_17.txt
 
 # Private reviews, reports and exports
 *.json

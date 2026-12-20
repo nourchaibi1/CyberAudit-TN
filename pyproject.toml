@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cyberaudit-tn"
-version = "0.7.0"
+version = "0.8.0"
 description = "Local IT audit documentation, ANCS mapping and bilingual reports"
 requires-python = ">=3.11"
 dependencies = ["typer>=0.16,<1", "rich>=13,<16", "pydantic>=2.10,<3", "jinja2>=3.1.6,<4", "reportlab>=4.4,<5"]

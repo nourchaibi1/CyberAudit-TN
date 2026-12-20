@@ -12,6 +12,12 @@ from cyberaudit.reporting.translations import COLORS, messages
 from .models import Dataset, Link, Observation
 
 LABELS = {
+    "controls": ("Distinct controls", "Contrôles distincts"),
+    "mappings": ("Mappings", "Correspondances"),
+    "boundary": (
+        "Technical results establish neither regulatory compliance nor ISO certification.",
+        "Les résultats techniques ne prouvent ni la conformité réglementaire ni la certification ISO.",
+    ),
     "title": ("Windows assessment", "Évaluation Windows"),
     "provider": ("Provider", "Fournisseur"),
     "domain": ("Security category", "Catégorie de sécurité"),
@@ -150,6 +156,24 @@ def link_title(link: Link, t: dict[str, str]) -> str:
 
 
 class View:
+    def details(self, link: Link) -> list[tuple[str, str]]:
+        fr = self.lang == "fr"
+        reason, limits, applies = (
+            link.french
+            if fr and link.french
+            else (link.rationale, link.limits, link.applicability)
+        )
+        return [
+            (self.t[k], value)
+            for k, value in (
+                ("framework", link.summary[int(fr)] if link.summary else ""),
+                ("reason", reason),
+                ("bounds", limits),
+                ("applies", applies),
+            )
+            if value
+        ]
+
     def __init__(self, b: Dataset, lang: str):
         self.lang = lang
         t = self.t = messages(lang) | {
@@ -173,6 +197,9 @@ class View:
             (t["conflicts"], len({r.conflict for r in counted if r.conflict})),
         ]
         self.links = {link.id: link for row in counted for link in row.links}
+        self.links = dict(
+            sorted(self.links.items(), key=lambda item: (item[1].framework, item[0]))
+        )
         self.frameworks = {}
         for framework in ("ANCS", "ISO"):
             links = [
@@ -180,10 +207,15 @@ class View:
             ]
             verified = sum(link.verified for link in links)
             self.frameworks[framework] = (
+                f"{t['controls']} {len({link.ref for link in links})} · {t['mappings']} {len(links)} · "
                 f"{verified} {t['approval_count']} · {len(links) - verified} {t['draft_count']}"
                 + (" · " + t["pending"] if not links else "")
             )
-        self.notes = [f"{len(b.counted)} · {t['distinct']}. " + t["totals"], t["end"]]
+        self.notes = [
+            f"{len(b.counted)} · {t['distinct']}. " + t["totals"],
+            t["end"],
+            t["boundary"],
+        ]
         if b.language_warning:
             self.notes.append(t["warning"])
         self.meta = (
@@ -252,12 +284,8 @@ def pdf(b: Dataset, v: View) -> bytes:
     heading(t["domain"])
     line("     /     ".join(f"{k}   {n}" for k, n in v.domains.most_common()))
     heading(t["review_link"])
-    line(
-        "ANCS v3.1   "
-        + v.frameworks["ANCS"]
-        + "     /     ISO/IEC 27001:2022   "
-        + v.frameworks["ISO"]
-    )
+    line("ANCS v3.1   " + v.frameworks["ANCS"])
+    line("ISO/IEC 27001:2022   " + v.frameworks["ISO"])
     d.y += 8
     for value in v.notes + v.meta:
         line(value)
@@ -290,12 +318,8 @@ def pdf(b: Dataset, v: View) -> bytes:
             page()
         d.c.bookmarkHorizontalAbsolute(link.id, H - d.y + 10)
         heading(link_title(link, t))
-        for k, value in (
-            ("reason", link.rationale),
-            ("bounds", link.limits),
-            ("applies", link.applicability),
-        ):
-            line(t[k] + " · " + value)
+        for label, value in v.details(link):
+            line(label + " · " + value)
     d.c.save()
     return d.stream.getvalue()
 

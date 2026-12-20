@@ -72,7 +72,7 @@ The dataset separates original verdict, normalized provider result and reconcile
 
 The combined workflow requires ID, Name, Result, TestResult and a true/false DefaultValue indicator. It recognizes the ten standard report headers plus Timestamp, Baseline, ListName and Recommendation. Other headers are rejected to avoid ignoring contradictory scope information. Standalone ingestion retains its more permissive format support.
 
-Use the same inputs above with an explicit optional source directory to load local owner decisions. Only the protected original source directory should supply approvals. Without it all packaged links remain drafts. Review the [framework definitions and owner decision process](FRAMEWORKS.md).
+Use the same inputs above with an explicit optional source directory to load local owner decisions. Only the protected original source directory should supply approvals. Without it ANCS links remain drafts and ISO links are unavailable. The reviewed private ISO PDF enables 15 links in the example. See [sources](SOURCES.md) for local verification requirements. Framework and approval filters also narrow the visible links and review cards. Both PDFs retain the full session and separate framework totals. Review the [framework definitions and owner decision process](FRAMEWORKS.md).
 
 ```powershell
 cyberaudit integrations list
@@ -82,4 +82,4 @@ cyberaudit unified build @inputs --sources docs/sources --output-dir "$dir/mappe
 cyberaudit evidence verify --manifest "$dir/mapped-manifest.json"
 ```
 
-The example yields ten native and eight imported rows. One identical repeat leaves seventeen records. Two conflicting rows form one manual-review group, leaving sixteen assessments in the charts. One possible firewall overlap remains separate. The final chart counts six passes, four manual reviews, two not assessed, two failures, one partial and one insufficient-permissions result. The simulated session includes examples of all five draft ANCS links. It does not validate those mappings or establish production coverage.
+The example yields ten native and eight imported rows. One identical repeat leaves seventeen records. Two conflicting rows form one manual-review group, leaving sixteen assessments in the charts. One possible firewall overlap remains separate. The final chart counts six passes, four manual reviews, two not assessed, two failures, one partial and one insufficient-permissions result. The simulated session includes examples of all five additional ANCS links. It does not validate those mappings or establish production coverage.
