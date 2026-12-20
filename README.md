@@ -1,10 +1,10 @@
-# CyberAudit-TN
+﻿# CyberAudit-TN
 
-CyberAudit-TN helps IT auditors review Windows settings, link technical evidence to Tunisia’s ANCS audit framework and produce reports in English and French.
+CyberAudit-TN helps IT auditors review Windows settings, link technical evidence to Tunisiaâ€™s ANCS audit framework and produce reports in English and French.
 
-**Version 0.5.0** · **10 Windows checks** · **358 passing tests** · **99.23% coverage**
+**Version 0.5.0** Â· **10 Windows checks** Â· **358 passing tests** Â· **99.23% coverage**
 
-![Simulated dashboard showing technical results, draft ANCS mappings and two priority findings](docs/images/simulated-dashboard.png)
+![Windows audit dashboard](docs/images/image.png)
 
 The project owner verified **9 ANCS references** and **11 mappings** locally. This review confirms the citations and the relevance of each link. It does not certify a computer's compliance.
 
@@ -98,7 +98,7 @@ Priority findings highlight FAIL and PARTIAL results. Select a card to open the 
 
 Reports show verification recorded in the saved file. Regulatory assessments require manual review. No risk or compliance score is calculated.
 
-**Privacy** — Reports are confidential. Share only reviewed, simulated examples. Run `python examples/build_samples.py` to generate the four sample files alongside the script when those filenames are unused. Git ignores generated HTML and PDFs.
+**Privacy** â€” Reports are confidential. Share only reviewed, simulated examples. Run `python examples/build_samples.py` to generate the four sample files alongside the script when those filenames are unused. Git ignores generated HTML and PDFs.
 
 ## Evidence integrity and redaction
 
