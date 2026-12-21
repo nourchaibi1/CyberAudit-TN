@@ -22,10 +22,10 @@ CSV = """ID,Category,Name,Severity,Result,Recommended,TestResult,SeverityFinding
 """
 
 
-def sample(folder: Path) -> str:
+def sample(folder: Path, csv_text: str = CSV) -> str:
     data = sample_data()
     native = json.dumps(data).encode()
-    external = CSV.encode()
+    external = csv_text.encode()
     write_new(folder / "native.json", native)
     write_new(folder / "audit.csv", external)
     start = "2026-05-12T09:30:00Z"
@@ -55,7 +55,7 @@ def sample(folder: Path) -> str:
             mode="Audit",
             language_warning=True,
             baseline=BASELINE,
-            records=len(CSV.splitlines()) - 1,
+            records=len(csv_text.splitlines()) - 1,
             sha256=hashlib.sha256(external).hexdigest(),
         ),
     )

@@ -1,0 +1,36 @@
+{% set rv=v.risk %}{% set rt=rv.t %}{% set reg=rv.reg %}
+<section class="risk">
+<div class="tools"><h2>{{rt.summary}}</h2><small>{{t.sim if b.simulated else t.real}} · {{rt.scope}} · 1–5 × 1–5</small></div>
+<div class="riskgrid">
+<section class="card">
+<h3>{{rt.matrix}}</h3>
+<div class="heat"><span class="axis">{{rt.likelihood}}</span><div class="cells">
+{% for y in range(5,0,-1) %}<b>{{y}}</b>{% for x in range(1,6) %}{% set level=reg.method.classify(x*y) %}
+<button type="button" data-cell="{{y}}-{{x}}" style="background:{{rv.colors[level]}}" aria-pressed="false" title="{{rt.likelihood}} {{y}} × {{rt.impact}} {{x}} · {{rt[level]}}" aria-label="{{rt.likelihood}} {{y}}, {{rt.impact}} {{x}}, {{rt[level]}}, {{reg.cells[y,x]}}">{{reg.cells[y,x]}}</button>{% endfor %}{% endfor %}
+<span></span>{% for x in range(1,6) %}<b>{{x}}</b>{% endfor %}</div></div>
+<center>{{rt.impact}}</center>
+</section>
+<section class="card"><h3>{{rt.distribution}}</h3>
+{% for key in rv.levels %}<button class="rbar" data-level="{{key}}"><span><i style="background:{{rv.colors[key]}}"></i>{{rt[key]}} <small>{{rv.ranges[key]}} · {{reg.method.window(key,rt.days)}}</small></span><strong>{{reg.counts[key]}}</strong>
+<span class="track"><span style="width:{{100*reg.counts[key]/(reg.scored or 1)}}%;background:{{rv.colors[key]}}"></span></span></button>{% endfor %}
+<p>{{rt.legend}}</p></section>
+<section class="card rtotals">
+{% for key in ['validated','provisional','awaiting','evidence'] %}<button data-validation="{{key}}">{{rt[key]}}<strong>{{reg.states[key]}}</strong></button>{% endfor %}
+<p>{{rt.method}}</p>
+</section></div>
+<article class="rregister">
+<h2>{{rt.register}} · {{rt.plan}}</h2>
+<div class="tools"><input type="search" aria-label="{{rt.search}}" placeholder="{{rt.search}}">
+<select aria-label="{{rt.severity}}"><option value="">{{rt.all}}</option>{% for key in ['critical','high','medium','low','unscored'] %}<option value="{{key}}">{{rt[key]}}</option>{% endfor %}</select>
+<button class="rsort">{{rt.score}} ↕</button><button class="rclear">{{rt.reset}}</button>
+<output aria-live="polite"></output></div>
+{% for queue in [false,true] %}
+<section class="rgroup"><h3>{{rt.review if queue else rt.priority}}</h3>
+{% for e in rv.entries if (e.score is none)==queue %}
+<div class="ritem" data-rank="{{e.score or 0}}" data-xy="{{e.likelihood}}-{{e.impact}}" data-class="{{e.severity}}" data-v="{{e.validation}}">
+<button class="rhead" aria-expanded="false"><span><small>{{e.id}} · {{e.provider}} / {{e.assessment}} · {{e.status}}</small><b>{{e.finding}}</b></span>
+<span>{{rt[e.validation]}}<small>{{e.refs}}</small></span>
+<span class="rscore" style="background:{{rv.colors.get(e.severity,'#eaf2f5')}}">{{rt[e.severity]}} {% if e.score %}· {{e.likelihood}} × {{e.impact}} = {{e.score}}{% endif %}</span><b>+</b></button>
+<dl hidden>{% for label,value in [(rt.description,e.description),(rt.confidence,rt[e.confidence]),(rt.rationale,e.rationale),(rt.consequence,e.consequence),(rt.action,e.action),(rt.verify,e.verification),(rt.time,e.timeframe),(rt.owner,e.owner),(rt.target,e.target),(rt.treatment,rt[e.treatment]),(rt.progress,rt[e.progress]),(rt.notes,e.notes),(rt.source,e.evidence_id)] %}<div><dt>{{label}}</dt><dd>{{value or '—'}}</dd></div>{% endfor %}</dl>
+</div>{% endfor %}</section>{% endfor %}
+<p class="rempty" hidden>{{rt.empty}}</p></article></section>

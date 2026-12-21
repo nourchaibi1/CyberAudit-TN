@@ -1,0 +1,35 @@
+function setupRisks(root){
+ const items=[...root.querySelectorAll('.ritem')],groups=[...root.querySelectorAll('.rgroup')];
+ const search=root.querySelector('input'),level=root.querySelector('select'),out=root.querySelector('output');
+ let xy='',state='',direction=-1;
+ function update(){
+  let n=0;
+  for(const el of items){
+   const d=el.dataset;
+   el.hidden=!!((xy&&xy!==d.xy)||(state&&state!==d.v)||(level.value&&level.value!==d.class)||!el.textContent.toLowerCase().includes(search.value.toLowerCase()));
+   if(!el.hidden)n++;
+  }
+  groups.forEach(g=>g.hidden=!g.querySelector('.ritem:not([hidden])'));
+  root.querySelector('.rempty').hidden=!!n;
+  out.value=[xy.replace('-',' × '),state?root.querySelector('[data-validation="'+state+'"]').firstChild.textContent:'',n+' / '+items.length].filter(Boolean).join(' · ');
+  root.querySelectorAll('[data-cell]').forEach(b=>b.setAttribute('aria-pressed',String(xy===b.dataset.cell)));
+ }
+ function clear(){xy=state=level.value=search.value=''}
+ search.oninput=update;
+ level.onchange=()=>{xy=state='';update()};
+ root.querySelector('.rclear').onclick=()=>{clear();update()};
+ for(const b of root.querySelectorAll('[data-cell],[data-level],[data-validation]'))b.onclick=()=>{
+  clear();xy=b.dataset.cell||'';level.value=b.dataset.level||'';state=b.dataset.validation||'';update();
+  root.querySelector('.rregister').scrollIntoView({block:'nearest'});
+ };
+ for(const el of items){
+  const btn=el.querySelector('button'),body=el.querySelector('dl');
+  btn.onclick=()=>{body.hidden=!body.hidden;btn.setAttribute('aria-expanded',String(!body.hidden));btn.lastElementChild.textContent=body.hidden?'+':'−'};
+ }
+ root.querySelector('.rsort').onclick=()=>{
+  direction*=-1;
+  for(const g of groups)[...g.querySelectorAll('.ritem')].sort((a,b)=>direction*(a.dataset.rank-b.dataset.rank)).forEach(el=>g.append(el));
+ };
+ update()
+}
+document.querySelectorAll('.risk').forEach(setupRisks);

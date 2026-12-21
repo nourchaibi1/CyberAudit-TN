@@ -32,9 +32,13 @@ htmlcov/
 !/src/cyberaudit/reporting/translations/en.json
 !/src/cyberaudit/reporting/translations/fr.json
 *.html
+!/src/cyberaudit/gui/index.html
 !/src/cyberaudit/reporting/templates/report.html
 !/src/cyberaudit/reporting/templates/imported.html
 !/src/cyberaudit/reporting/templates/unified.html
+!/src/cyberaudit/reporting/templates/risk.html
+!/src/cyberaudit/reporting/templates/risk-style.html
+!/src/cyberaudit/reporting/templates/risk-script.html
 !/src/cyberaudit/reporting/templates/dashboard-style.html
 *.jsonl
 *.ndjson
@@ -58,6 +62,8 @@ exports/
 output/
 outputs/
 private/
+backups/
+files/*/originals/
 /third-party/
 HardeningKitty-*.zip
 audit-results/

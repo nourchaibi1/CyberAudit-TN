@@ -1,0 +1,18 @@
+.risk{margin:26px 0}.riskgrid{display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:16px;margin:12px 0 16px}
+.riskgrid>*{min-width:0}.risk h3{margin:0 0 12px;font-size:16px}
+.heat{display:flex;align-items:center;gap:5px}.axis{writing-mode:vertical-rl;transform:rotate(180deg)}
+.cells{display:grid;grid-template-columns:18px repeat(5,minmax(0,1fr));gap:5px;align-items:center;text-align:center;flex:1}
+.cells button{border:0;font-weight:700;font-size:17px;padding:0;height:44px;print-color-adjust:exact}
+.cells button:is(:hover,[aria-pressed=true]){outline:3px solid var(--ink);outline-offset:-3px}
+.rbar,.rtotals button{width:100%;background:none;border:none;padding:7px 0;display:flex;justify-content:space-between;align-items:center;text-align:left;flex-wrap:wrap}
+.rbar:hover,.rtotals button:hover,.rhead:hover{background:#f1f7f9}
+.rbar i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}.rbar small{display:inline;margin-left:6px}
+.rbar strong,.rtotals strong{font-size:19px}.track{background:#edf2f6;width:100%;border-radius:5px;overflow:hidden}.track span{display:block;height:7px}
+.rtotals button{border-bottom:1px solid var(--line);padding:12px 0}.rtotals strong{color:var(--teal);font-size:22px}
+.risk p,.axis,.risk center,.cells b{color:var(--muted);font-size:13px}.risk p{margin:14px 0 0}
+.rhead{display:grid;grid-template-columns:2fr 1.1fr 1fr 14px;width:100%;border:none;border-radius:0;gap:12px;align-items:center;text-align:left;padding:14px 0;border-top:1px solid var(--line)}
+.rhead small{display:block}.rscore{padding:5px 9px;text-align:center;border-radius:6px;font-weight:600}
+.ritem dl{padding:16px;background:#f3f8fa}.rgroup h3{color:var(--teal);margin:18px 0 6px}
+@media(max-width:950px){.riskgrid{grid-template-columns:1fr 1fr}.rtotals{grid-column:1/-1}}
+@media(max-width:700px){.riskgrid{grid-template-columns:minmax(0,1fr)}.rhead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rhead span:first-child{grid-column:1/-1}.rhead>b{display:none}.rregister .tools>*{max-width:100%}}
+@media print{.ritem dl[hidden]{display:grid!important}.rregister .tools{display:none}.ritem{break-inside:avoid}}

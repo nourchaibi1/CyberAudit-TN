@@ -141,7 +141,9 @@ class Rule(Selector):
     link: Link
 
 
-def annex_rules(ledger: Ledger, states: dict[str, Verification]) -> list[Rule]:
+def annex_rules(
+    ledger: Ledger, states: dict[str, Verification], *, desktop: bool = False
+) -> list[Rule]:
     rules: list[Rule] = []
     for ref, (page, en, fr) in annex.CONTROLS.items():
         states[ref] = owner_state(
@@ -169,7 +171,10 @@ def annex_rules(ledger: Ledger, states: dict[str, Verification]) -> list[Rule]:
             french,
             "supporting",
         ]
-        state = states[key] = owner_state(ledger, key, revision, parent.verified)
+        decision_key = key + "@1.0.0" if desktop and rule.provider == "native" else key
+        state = states[decision_key] = owner_state(
+            ledger, decision_key, revision, parent.verified
+        )
         link = Link(
             id=key,
             framework="ISO",
@@ -190,7 +195,11 @@ def annex_rules(ledger: Ledger, states: dict[str, Verification]) -> list[Rule]:
         add(
             key,
             ref,
-            Selector(provider="native", control=control, versions=annex.NATIVE),
+            Selector(
+                provider="native",
+                control=control,
+                versions=("1.0.0",) if desktop else annex.NATIVE,
+            ),
             reason,
             limits,
             "Windows · " + control,
@@ -216,7 +225,9 @@ def annex_rules(ledger: Ledger, states: dict[str, Verification]) -> list[Rule]:
     return rules
 
 
-def inventory(root: Path | None) -> tuple[list[Rule], dict[str, Verification]]:
+def inventory(
+    root: Path | None, *, desktop: bool = False
+) -> tuple[list[Rule], dict[str, Verification]]:
     if root is not None:
         local(root)
         for rel in (
@@ -348,7 +359,7 @@ def inventory(root: Path | None) -> tuple[list[Rule], dict[str, Verification]]:
     elif root:
         source = root / "iso/ISO27001-2022.pdf"
         if source.is_file() and digest(source).sha256 == annex.SOURCE:
-            rules.extend(annex_rules(ledger, extra))
+            rules.extend(annex_rules(ledger, extra, desktop=desktop))
     return rules, states | extra
 
 

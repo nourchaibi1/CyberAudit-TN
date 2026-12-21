@@ -24,7 +24,7 @@ section[id]{scroll-margin-top:100px}
 .charts .categories{max-height:310px;overflow:auto}
 @media(max-width:850px){summary{grid-template-columns:1fr 1fr}.tools>*{min-width:0;flex:1 1 135px}}
 @media print{.tools{display:none}.charts .categories{max-height:none;overflow:visible}details{break-inside:avoid}summary{display:block}summary b:before{content:""}}
-</style></head><body>
+{% include 'risk-style.html' %}</style></head><body>
 <header><nav><span class="brand">CyberAudit-TN</span><div class="pair">
 <button lang="fr">Français</button><button lang="en">English</button>
 {% for k,data in pdfs.items() %}<a download="{{k}}.pdf" href="data:application/pdf;base64,{{data}}">PDF {{k|upper}}</a>{% endfor %}
@@ -45,6 +45,8 @@ section[id]{scroll-margin-top:100px}
 <button data-chart="framework" data-key="{{k}}"><b>{{'ANCS v3.1' if k=='ANCS' else 'ISO/IEC 27001:2022'}}</b><br>{{value}}</button>{% endfor %}
 <small>{{t.end}} {{t.boundary}}</small></section></div>
 <div class="notes">{{v.notes[0]}} {% if b.language_warning %}{{t.warning}}{% endif %}</div>
+{% if 'risk' in sections %}{% include 'risk.html' %}{% endif %}
+{% if 'technical' in sections %}
 <section class="priority"><h2>{{t.priority}} · {{v.priority|length}}</h2>
 <div class="grid">{% for r in v.priority %}<button class="card jump" style="--tone:{{colors[r.status]}}" data-jump="{{r.uid}}"><span class="pill">{{t[r.status]}}</span><strong>{{name(r,t)}}<small>{{r.provider}} · {{r.control}}</small></strong></button>{% endfor %}</div></section>
 <article><div class="tools"><h2>{{t.details}}</h2><input type="search" placeholder="{{t.search}}" aria-label="{{t.search}}">
@@ -57,21 +59,24 @@ section[id]{scroll-margin-top:100px}
 {% for r in v.rows %}
 <details data-uid="{{r.uid}}" data-name="{{name(r,t)}}" data-provider="{{r.provider}}" data-status="{{r.status}}" data-domain="{{category(r,t)}}">
 <summary><b>{{name(r,t)}}<small>{{r.provider}} · {{r.control}}</small></b><span>{{category(r,t)}}</span><span class="pill" style="--tone:{{colors[r.status]}}">{{t[r.status]}}</span>
-<span>{% for link in r.links %}<a class="source" data-framework="{{link.framework}}" data-state="{{'verified' if link.verified else 'draft'}}" href="#{{v.lang}}-{{link.id}}">{{link.framework}} {{link.ref}} · {{t.verified if link.verified else t.draft}}</a><br>{% else %}<small>{{t.unmapped}}</small>{% endfor %}
+<span>{% for link in r.links %}<a class="source" data-framework="{{link.framework}}" data-state="{{'verified' if link.verified else 'draft'}}" {% if 'mapping' in sections %}href="#{{v.lang}}-{{link.id}}"{% endif %}>{{link.framework}} {{link.ref}} · {{t.verified if link.verified else t.draft}}</a><br>{% else %}<small>{{t.unmapped}}</small>{% endfor %}
 {% if r.duplicate_of %}{{t.duplicate}}{% elif r.conflict %}{{t.conflict}}{% elif r.overlap %}{{t.overlap}}{% endif %}</span></summary>
 <dl>{% for key,value in detail(r,t) %}<div><dt>{{key}}</dt><dd>{{value}}</dd></div>{% endfor %}</dl></details>{% endfor %}</div></article>
-<div class="grid lower">{% for link in v.links.values() %}<section class="card" id="{{v.lang}}-{{link.id}}"><h3>{{link_title(link,t)}}</h3>
+{% endif %}
+{% if 'mapping' in sections %}<div class="grid lower">{% for link in v.links.values() %}<section class="card" id="{{v.lang}}-{{link.id}}"><h3>{{link_title(link,t)}}</h3>
 {% for label,value in v.details(link) %}<p><b>{{label}}</b> · {{value}}</p>{% endfor %}<small>{{t.MANUAL_REVIEW}}</small></section>{% endfor %}</div>
-<section class="card integrity">{% for line in v.meta %}<p>{{line}}</p>{% endfor %}</section></main>{% endfor %}
+{% endif %}<section class="card integrity">{% for line in v.meta %}<p>{{line}}</p>{% endfor %}</section></main>{% endfor %}
 <script nonce="{{nonce}}">
+{% include 'risk-script.html' %}
 const panels=document.querySelectorAll('main');
 for(const button of document.querySelectorAll('nav button'))button.onclick=()=>{
  document.documentElement.lang=button.lang;
  for(const p of panels)p.hidden=p.lang!==button.lang;
 };
 for(const p of panels){
- const list=p.querySelector('.rows'),rows=Array.from(list.children),q=p.querySelector('input');
- const filters=Object.fromEntries(Array.from(p.querySelectorAll('select'),s=>[s.dataset.filter,s]));
+ const list=p.querySelector('.rows');if(!list){for(const btn of p.querySelectorAll('[data-chart]'))btn.disabled=true;continue}
+ const rows=Array.from(list.children),article=list.closest('article'),q=article.querySelector('input');
+ const filters=Object.fromEntries(Array.from(article.querySelectorAll('select'),s=>[s.dataset.filter,s]));
  function update(){
   let n=0;
   const visible=new Set();
@@ -90,12 +95,12 @@ for(const p of panels){
    }
   }
   for(const card of p.querySelectorAll('.lower section'))card.hidden=!visible.has(card.id);
-  p.querySelector('output').value=n+' / '+rows.length;
+  article.querySelector('output').value=n+' / '+rows.length;
  }
  function reset(){q.value='';for(const s of Object.values(filters))s.value='';update()}
  p.querySelector('.reset').onclick=reset;q.oninput=update;
  for(const s of Object.values(filters))s.onchange=update;
- for(const btn of p.querySelectorAll('[data-chart]'))btn.onclick=()=>{reset();filters[btn.dataset.chart].value=btn.dataset.key;update();p.querySelector('article').scrollIntoView()};
+ for(const btn of p.querySelectorAll('[data-chart]'))btn.onclick=()=>{reset();filters[btn.dataset.chart].value=btn.dataset.key;update();article.scrollIntoView()};
  for(const btn of p.querySelectorAll('[data-jump]'))btn.onclick=()=>{reset();const r=rows.find(x=>x.dataset.uid===btn.dataset.jump);r.open=true;r.scrollIntoView({block:'center'})};
  for(const btn of p.querySelectorAll('[data-sort]'))btn.onclick=()=>{
   const k=btn.dataset.sort,dir=btn.dataset.dir==='1'?-1:1;btn.dataset.dir=dir;

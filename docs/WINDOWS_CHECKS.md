@@ -1,9 +1,6 @@
-# Windows native checks
+# Windows checks
 
-All ten checks are local, read-only and never request elevation. Each runs one
-fixed, allowlisted PowerShell query (`core/windows.py`). Thresholds are this
-project's baseline, **not** an official ANCS or ISO 27001 requirement, and no
-regulatory mapping is made here.
+Run `cyberaudit scan --local --native` on an authorized Windows device. The ten checks use fixed, read-only [PowerShell queries](../src/cyberaudit/core/windows.py) without elevation. Thresholds are project defaults. Regulatory review is separate.
 
 | ID | Source | PASS | Other outcomes |
 |---|---|---|---|
@@ -18,33 +15,13 @@ regulatory mapping is made here.
 | win-updates | policy registry + `wuauserv` | policy sets auto install (3/4/5) | disabled: FAIL; no policy: MANUAL_REVIEW |
 | win-rdp | Terminal Server registry | RDP disabled | enabled + NLA: MANUAL_REVIEW; no NLA: FAIL |
 
-## UAC default behavior
+## Interpretation
 
-Microsoft documents Admin Approval Mode as enabled by default, but an absent
-registry value does not prove the effective setting (Group Policy, MDM and
-newer Windows builds can differ). `win-uac` therefore returns NOT_ASSESSED when
-`EnableLUA` or `ConsentPromptBehaviorAdmin` is not set, and states whether the
-`Policies\System` key exists. No default is assumed and no compliance is implied.
+- Missing UAC registry values leave the effective policy unknown. The check reports `NOT_ASSESSED`.
+- `net accounts` parsing relies on field order. A nonnumeric lockout threshold is treated as unenforced. Confirm localized values and domain policy overrides.
+- Password history and age are reported. Only minimum length affects the result. Complexity is outside scope.
+- Local administrator counts exclude names. Check membership separately. Unresolved accounts may produce `ERROR`.
+- BitLocker evaluates the OS volume and counts other volumes. Both BitLocker and SMBv1 may require higher privileges.
+- Windows Update reports policy and service state. It cannot establish patch recency.
 
-## Known limitations
-
-- Tested against mocked output on Linux and on one real Windows 11 machine.
-  Other editions and languages are untested.
-- `net accounts` is parsed by position, never by label, so it works on any
-  display language. Words such as "Never" are localized, so a non-numeric
-  lockout threshold is read as "not enforced".
-- Password policy checks only minimum length (history and age are reported, not
-  judged). Complexity and passphrase rules are not read.
-- Local administrators: counts by account type and source only. Names are not
-  collected, so approval needs the auditor's list.
-- BitLocker and SMBv1 normally need an elevated session. Without it they report
-  INSUFFICIENT_PERMISSIONS. The tool will not elevate itself.
-- `Get-LocalGroupMember` can fail on machines with unresolvable (for example
-  Entra ID) members. That is reported as ERROR, not as a finding.
-- BitLocker judges the OS volume. Other volumes are only counted, because
-  fixed and removable drives are not distinguished.
-- Windows Update: policy and service state only. Patch recency is not assessed.
-- Domain-joined machines: results show the local policy, which a domain GPO
-  may override.
-- The scan is opt-in: `cyberaudit scan --local --native`. Plain
-  `scan --local` is unchanged.
+Automated probe tests use mocked responses. Earlier live validation covered one Windows 11 workstation. Other editions and locales may differ.

@@ -8,6 +8,9 @@ from jinja2 import Environment, PackageLoader, StrictUndefined
 
 from cyberaudit.reporting.pdf import GRAY, LEFT, LIGHT, NAVY, TEAL, WIDTH, H, Surface, W
 from cyberaudit.reporting.translations import COLORS, messages
+from cyberaudit.risk.engine import Register, Review
+from cyberaudit.risk.pdf import draw
+from cyberaudit.risk.report import RiskView
 
 from .models import Dataset, Link, Observation
 
@@ -174,11 +177,12 @@ class View:
             if value
         ]
 
-    def __init__(self, b: Dataset, lang: str):
+    def __init__(self, b: Dataset, lang: str, register: Register | None = None):
         self.lang = lang
         t = self.t = messages(lang) | {
             k: v[int(lang == "fr")] for k, v in LABELS.items()
         }
+        self.risk = RiskView(register or Register(b), lang, t)
         self.rows = sorted(b.rows, key=lambda r: (bool(r.duplicate_of), not r.priority))
         counted = b.assessments
         self.total = len(counted)
@@ -224,19 +228,29 @@ class View:
                 "Session · " + b.session,
                 t["window"] + " · " + b.start.isoformat() + " / " + b.end.isoformat(),
                 t["redaction"] + " · " + t[b.redaction],
-                "HardeningKitty · "
-                + t["adapter"]
-                + " "
-                + b.adapter
-                + " · SHA-256 "
-                + b.baseline,
+                *(
+                    [
+                        "HardeningKitty · "
+                        + t["adapter"]
+                        + " "
+                        + b.adapter
+                        + " · SHA-256 "
+                        + b.baseline
+                    ]
+                    if "hardeningkitty" in b.fingerprints
+                    else []
+                ),
             ]
             + [k + " · SHA-256 " + v for k, v in b.fingerprints.items()]
             + [t["integrityNote"]]
         )
 
 
-def pdf(b: Dataset, v: View) -> bytes:
+def pdf(
+    b: Dataset,
+    v: View,
+    sections: frozenset[str] = frozenset(("technical", "risk", "mapping")),
+) -> bytes:
     d = Surface(v.lang, b.simulated)
     t = v.t
     d.c.setTitle(t["title"])
@@ -292,8 +306,11 @@ def pdf(b: Dataset, v: View) -> bytes:
     heading(t["priority"] + "    " + str(len(v.priority)))
     for r in v.priority:
         line(name(r, t) + " · " + t[r.status])
-    page()
-    for r in v.rows:
+    if "risk" in sections:
+        draw(d, v.risk, page, line)
+    if "technical" in sections:
+        page()
+    for r in v.rows if "technical" in sections else []:
         if d.y > 570:
             page()
         heading(t[r.status] + "    /    " + r.control + "   " + name(r, t))
@@ -303,17 +320,18 @@ def pdf(b: Dataset, v: View) -> bytes:
         for link in r.links:
             if d.y > 773:
                 page()
-            d.c.linkRect(
-                "",
-                link.id,
-                (LEFT, H - d.y - 3, LEFT + WIDTH, H - d.y + 10),
-                thickness=0,
-            )
+            if "mapping" in sections:
+                d.c.linkRect(
+                    "",
+                    link.id,
+                    (LEFT, H - d.y - 3, LEFT + WIDTH, H - d.y + 10),
+                    thickness=0,
+                )
             line(link_title(link, t), True)
-    if v.links:
+    if v.links and "mapping" in sections:
         page()
         heading(t["review_link"] + "   /   " + t["MANUAL_REVIEW"])
-    for link in v.links.values():
+    for link in v.links.values() if "mapping" in sections else []:
         if d.y > 665:
             page()
         d.c.bookmarkHorizontalAbsolute(link.id, H - d.y + 10)
@@ -324,9 +342,15 @@ def pdf(b: Dataset, v: View) -> bytes:
     return d.stream.getvalue()
 
 
-def render(b: Dataset, lang: str) -> dict[str, bytes]:
-    views = [View(b, k) for k in ("fr", "en")]
-    pdfs = {v.lang: pdf(b, v) for v in views}
+def render(
+    b: Dataset,
+    lang: str,
+    review: Review | None = None,
+    sections: frozenset[str] = frozenset(("technical", "risk", "mapping")),
+) -> dict[str, bytes]:
+    register = Register(b, review)
+    views = [View(b, k, register) for k in ("fr", "en")]
+    pdfs = {v.lang: pdf(b, v, sections) for v in views}
     template = Environment(
         loader=PackageLoader("cyberaudit.reporting"),
         autoescape=True,
@@ -335,6 +359,7 @@ def render(b: Dataset, lang: str) -> dict[str, bytes]:
     html = template.render(
         b=b,
         views=views,
+        sections=sections,
         lang=lang,
         detail=detail,
         category=category,

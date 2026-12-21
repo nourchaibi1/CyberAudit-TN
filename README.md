@@ -1,57 +1,48 @@
 # CyberAudit-TN
 
-**v0.8.0 · 436 tests passed · 99.05% coverage**
+CyberAudit-TN is a local Windows audit workspace for collecting read-only evidence, reviewing security findings and tracking remediation. Auditors can work in English or French and trace findings back to the original files.
 
-CyberAudit-TN runs read-only Windows checks and imports authorized assessment evidence offline. It produces interactive HTML and downloadable French and English PDFs with configurable redaction and SHA-256 integrity verification.
+![Audit overview showing simulated Windows and HardeningKitty findings](docs/images/gui-overview.png)
 
-![Windows audit dashboard](docs/images/image.png)
+## Capabilities
 
-## What runs locally
+- Run 10 Windows checks or import an existing assessment.
+- Validate the scope, provenance and integrity of HardeningKitty Audit exports.
+- Review 16 ANCS mappings and 15 conditional ISO/IEC 27001 mappings.
+- Score risks by likelihood and impact, then track owners, due dates and closure evidence.
+- Verify SHA-256 manifests and export HTML, PDF, JSON or CSV with configurable redaction.
 
-- **Native checks.** Ten checks cover Defender, Firewall, SMBv1, Remote Desktop, UAC, password and lockout policies, local administrators, BitLocker and Windows Update. The native catalog covers nine ANCS references.
-- **Optional imports.** The [HardeningKitty importer](docs/INTEGRATIONS.md) preserves source verdicts and flags missing or inferred evidence. Automatic HardeningKitty execution is disabled. Supply an existing authorized Audit CSV.
-- **Unified Windows dashboard.** [Combine authorized evidence](docs/UNIFIED.md) using an independently trusted scope record. Explore provider results, conflicts and evidence links in an offline bilingual dashboard.
-- **Framework review.** The [reviewed inventory](docs/FRAMEWORKS.md) links 16 mappings to 10 ANCS controls and 15 mappings to 8 ISO/IEC 27001:2022 Annex A controls. Filter each framework separately. Verification requires [local sources and private approvals](docs/SOURCES.md). Technical results establish neither regulatory compliance nor ISO certification.
+![French risk register and severity matrix with simulated scores](docs/images/gui-risks-fr.png)
 
-**Planned work** includes broader assessment coverage. The implemented workflow targets Windows.
+[Mobile view](docs/images/gui-mobile.png) · [Windows guide](docs/WINDOWS_GUI.md) · [CLI examples](docs/CLI_QUICKSTART.md) · [Risk methodology](docs/RISK_ASSESSMENT.md)
 
-## Install on Windows
+## Install and launch
 
-Use Python 3.11 or later and Git.
+Use Python 3.11 or later and a standard Windows account. Open PowerShell in the project folder.
 
 ```powershell
-git clone https://github.com/nourchaibi1/CyberAudit-TN.git
-cd CyberAudit-TN
 python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -c constraints-dev.txt -e .
 .\.venv\Scripts\Activate.ps1
-python -m pip install -c constraints-dev.txt -e .
+cyberaudit gui
 ```
 
-## Native audit
+You can also double-click [CyberAudit-TN.cmd](CyberAudit-TN.cmd) after installation. Keep the console open and the private launch link confidential. Press Ctrl+C to stop the local server.
 
-```powershell
-cyberaudit scan --local --native --output audit.json
-cyberaudit compliance map --input audit.json --output mapping.json
-cyberaudit report --input mapping.json --audit-input audit.json --format all --lang en --output-dir reports --redact
-Invoke-Item .\reports\audit-en.html
-```
+## Engineering and validation
 
-## Import an authorized CSV
+Python, FastAPI, Uvicorn and SQLite serve the local HTML, CSS and JavaScript interface. Jinja2 and ReportLab generate reports.
 
-Run in a private folder with fresh output names. Add `--language-warning` to the import if the collection log recorded one.
+| Check | Result |
+|---|---|
+| Automated tests | 494 passed · 97.92% combined statement and branch coverage |
+| Edge with simulated data | 11 pages in English and French at desktop and mobile widths |
+| Earlier authorized Windows collection | 10 native and 56 imported records retained |
 
-```powershell
-cyberaudit integrations import --provider hardeningkitty --input audit.csv --output imported.json --redact
-cyberaudit integrations report --input imported.json --output-dir imported-reports --lang fr
-cyberaudit evidence verify --manifest imported-reports-manifest.json
-```
+## Scope and limitations
 
-## Unified reporting
+- [Windows checks](docs/WINDOWS_CHECKS.md) run without elevation. Some results require additional permissions. CyberAudit-TN never launches HardeningKitty or applies fixes.
+- [Regulatory mappings](docs/FRAMEWORKS.md) support manual review. They establish neither compliance nor certification. ISO links require a matching licensed copy. See [official sources and editions](docs/SOURCES.md).
+- Protect the local database, backups and exports with Windows access controls. Hashes are unsigned. Review redacted files before sharing.
 
-One authorized, non-admin Windows session produced **66 real assessment records** across 10 native checks and 56 HardeningKitty 0.9.4 user assessments. Both providers shared a validated device, profile, session and collection window. Reconciliation found no duplicates or conflicts. These records do not establish regulatory compliance.
-
-Follow the [unified workflow](docs/UNIFIED.md) to run a synthetic example with duplicates and conflicts or validate a real collection. Protect trusted hashes separately and review redacted files before sharing.
-
-## Author
-
-**Nwira**
+[Evidence pairing](docs/UNIFIED.md) · [Import validation](docs/INTEGRATIONS.md) · [Test instructions](docs/WINDOWS_GUI.md#repeat-the-validation)

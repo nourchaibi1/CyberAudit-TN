@@ -1,5 +1,5 @@
 from datetime import timedelta
-from typing import Annotated, Literal, Self
+from typing import Annotated, ClassVar, Literal, Self
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field, StrictBool, model_validator
@@ -114,8 +114,23 @@ class Observation(Frozen):
     links: tuple[Link, ...] = ()
     priority: bool = False
 
+    @property
+    def missing_observation(self) -> bool:
+        return self.observed.strip().casefold() in (
+            "",
+            "-nodata-",
+            "n/a",
+            "unknown",
+            "null",
+            "none",
+            "missing",
+            "not available",
+            "unavailable",
+        )
+
 
 class Dataset(Frozen):
+    providers: ClassVar[frozenset[str]] = frozenset({"native", "hardeningkitty"})
     schema_version: Literal["windows-1"] = "windows-1"
     session: str
     asset: str
@@ -133,7 +148,7 @@ class Dataset(Frozen):
     @model_validator(mode="after")
     def consistent(self) -> Self:
         seen: dict[str, Observation] = {}
-        if {r.provider for r in self.rows} != {"native", "hardeningkitty"}:
+        if {r.provider for r in self.rows} != self.providers:
             raise ValueError("Two providers required")
         for row in self.rows:
             if (

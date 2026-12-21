@@ -238,8 +238,21 @@ def sanitize(bundle: Dataset, policy: Policy) -> Dataset:
             else link
             for link in r.links
         )
+        limits = r.limitations
+        if (
+            r.status in (Status.FAIL, Status.PARTIAL)
+            and r.missing_observation
+            and "missing observation" not in limits
+        ):
+            limits = (*limits, "missing observation")
         return r.model_copy(
-            update={**values, "asset": MASK, "profile": MASK, "links": links}
+            update={
+                **values,
+                "asset": MASK,
+                "profile": MASK,
+                "links": links,
+                "limitations": limits,
+            }
         )
 
     return bundle.model_copy(

@@ -29,15 +29,37 @@ from cyberaudit.integrations.cli import integrations
 from cyberaudit.models import Audit, Finding, Record, Status
 from cyberaudit.reporting.generator import report
 from cyberaudit.review import review
+from cyberaudit.risk.cli import risk
 from cyberaudit.unified.cli import unified
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 app.command()(report)
 app.add_typer(unified, name="unified")
+app.add_typer(risk, name="risk")
 app.add_typer(integrations, name="integrations")
 app.add_typer(evidence, name="evidence")
 app.add_typer(review, name="review")
 app.add_typer(compliance, name="compliance")
+
+
+@app.command()
+def gui(
+    port: int = typer.Option(8765, min=1024, max=65535), open_browser: bool = True
+) -> None:
+    """Start the offline Windows workspace on loopback."""
+    try:
+        from cyberaudit.gui.server import launch
+
+        launch(port, open_browser)
+    except ImportError:
+        typer.echo("Missing GUI dependencies. Reinstall the local package.", err=True)
+        raise typer.Exit(1) from None
+    except (OSError, ValueError, RuntimeError):
+        typer.echo(
+            "Cannot open the local workspace. Check profile permissions or use --port 8766.",
+            err=True,
+        )
+        raise typer.Exit(1) from None
 
 
 @app.callback(invoke_without_command=True)

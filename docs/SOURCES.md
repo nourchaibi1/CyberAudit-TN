@@ -1,4 +1,4 @@
-# Sources for CyberAudit-TN v0.8.0
+# Regulatory sources and editions
 
 The fingerprints below identify the original files reviewed locally. A publisher may replace a download or personalize a licensed copy. Check the edition, printed pages and hash before relying on a mapping. A matching hash alone cannot authenticate the publisher.
 
@@ -28,7 +28,9 @@ The [ANCS legal notice](https://ancs.tn/index.php/fr/mentions-legales) reserves 
 
 Original PDF SHA-256 `721854aaccf7690f5842797766e65cd1ced03cff63039a3442a30122dc8fcbb0`
 
-[French legislative text](sources/public/Decret_Loi_2023_17.txt) · Unofficial UTF-8 extraction of the decree only. Line breaks and bullet formatting may differ. Consult the official publication for legal use. The [Tunisian copyright law, as amended in 2009](https://www.wipo.int/wipolex/fr/legislation/details/21148) excludes official legislative texts and their official translations from copyright protection. The original PDF and its metadata remain private.
+[French legislative text](sources/public/Decret_Loi_2023_17.txt) · Unofficial UTF-8 extraction of the decree only. Line breaks and bullet formatting may differ. Consult the official publication for legal use.
+
+The [Tunisian copyright law, as amended in 2009](https://www.wipo.int/wipolex/fr/legislation/details/21148) excludes official legislative texts and their official translations from copyright protection. The original PDF and its metadata remain private.
 
 ## ISO/IEC 27001:2022
 
@@ -56,6 +58,8 @@ Get-FileHash docs/sources/ancs/ANCS_Referentiel_Audit_v3.1.pdf -Algorithm SHA256
 cyberaudit unified frameworks --sources docs/sources --revisions
 ```
 
-Pass `--sources docs/sources` to [unified build](UNIFIED.md). The built-in ISO rules require the exact reviewed PDF. If your authorized copy differs, keep it intact and independently review its identifiers and pagination. The optional private `iso/catalog.json` replaces the built-in ISO catalog. Follow the [ISOCatalog schema](../src/cyberaudit/unified/frameworks.py) with the actual PDF digest and independently authored notes. Never substitute a digest to inherit a prior review.
+Pass `--sources docs/sources` to [unified build](UNIFIED.md). The built-in ISO rules require the exact reviewed PDF. If your authorized copy differs, keep it intact and independently review its identifiers and pagination.
+
+The optional private `iso/catalog.json` replaces the built-in ISO catalog. Follow the [ISOCatalog schema](../src/cyberaudit/unified/frameworks.py) with the actual PDF digest and independently authored notes. Never substitute a digest to inherit a prior review.
 
 The [native catalog](../src/cyberaudit/ancs.json), [original Annex A review questions](../src/cyberaudit/unified/annex.py) and [mapping tables](FRAMEWORKS.md) document the rules. Verification requires matching local files and revision-specific owner decisions. Every regulatory conclusion remains `MANUAL_REVIEW`.

@@ -22,7 +22,19 @@ from pydantic import (
 
 from cyberaudit.review import unique
 
-Kind = Literal["audit", "mapping", "html", "pdf", "csv", "scope", "unified"]
+Kind = Literal[
+    "audit",
+    "mapping",
+    "html",
+    "pdf",
+    "csv",
+    "scope",
+    "unified",
+    "risk",
+    "decisions",
+    "txt",
+    "json",
+]
 
 
 def reserved(name: str) -> bool:
@@ -72,7 +84,11 @@ class Entry(Fingerprint):
 
 
 def extension(kind: Kind) -> str:
-    return ".json" if kind in ("audit", "mapping", "scope", "unified") else "." + kind
+    return (
+        ".json"
+        if kind in ("audit", "mapping", "scope", "unified", "risk", "decisions")
+        else "." + kind
+    )
 
 
 class Manifest(Frozen):

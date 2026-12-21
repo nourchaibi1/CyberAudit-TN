@@ -1,20 +1,14 @@
-# HardeningKitty field validation
+# Validating a HardeningKitty import
 
-**Field validation completed for one user profile.** HardeningKitty 0.9.4 produced a comma-delimited, UTF-8-compatible Audit export using the bundled `finding_list_0x6d69636b_user.csv` on non-elevated French Windows (fr-FR). All 56 IDs matched the baseline and all 560 original fields matched the imported JSON. Both report languages, embedded PDF bytes, strict masking and SHA-256 manifests were checked locally. No duplicate IDs occurred in this capture. Conflict and duplicate tests use synthetic evidence.
+An earlier authorized collection on one French Windows user profile retained 56 records and all 560 source fields. The collector warned about language-dependent checks. This validates import fidelity for that capture only.
 
-The collection log warned that language-dependent checks may be inaccurate on fr-FR. The warning alone does not explain missing evidence. The CSV recorded 52 Failed and 4 Passed. Comparing the DefaultValue flag, user list and report writer showed that 51 registry rows used defaults. All eleven empty Results matched empty baseline defaults and carried Failed. The other 40 matched populated defaults (38 Failed, 2 Passed). A fallback does not establish the effective value or explain why the registry read returned no value.
+## Manual collection
 
-Adapter 1.1 reprocessed the original CSV after checking its hash. It preserved all 560 fields and produced 11 unknown, 40 manual review, 3 fail and 2 pass. Treat the last five as source-based assessments, subject to the language warning. Both English and French reports displayed the warning and the missing-value notices. All four manifests for private and masked language variants verified. Archived 1.0 reports retain their historical counts. Use the revised reports for decisions.
+Prefer an existing approved Audit export. For a new collection, confirm written authorization, account, device, time window and retention policy.
 
-This validation covers import fidelity only. Machine assessments, other baselines and other locales require independent validation.
-
-## 1. Prepare an authorized user audit
-
-Confirm written scope for the Windows asset, user profile, baseline, collection window and evidence retention. Prefer an existing approved, single-run Audit CSV with a collection record. For an existing report, skip collection, set `$csv` to its absolute local path and use a fresh private working directory. If its scope is uncertain, keep it separate and record the gap.
-
-For a new collection, manually obtain the reviewed source archive from [scip ag’s official repository](https://github.com/scipag/HardeningKitty) at an approved commit. Record the commit and verify the source against your organization's trusted copy. Extract the complete tree locally. Use its matching [user list](https://github.com/scipag/HardeningKitty/blob/master/lists/finding_list_0x6d69636b_user.csv). Never run a list supplied with an untrusted report.
-
-Open a normal PowerShell session in the extracted module folder. The [official instructions](https://github.com/scipag/HardeningKitty#readme) recommend ordinary user context for user settings. This example assesses that profile only. Audit mode reads settings and writes evidence. It does not apply the baseline. The example creates a private working folder under your local profile and writes a CSV. Confirm that location is approved and access-controlled. Stop if policy blocks execution or access. Do not bypass policy, elevate or change settings.
+1. Obtain HardeningKitty 0.9.4 from the [official repository](https://github.com/scipag/HardeningKitty) at an approved commit. Verify the archive and [user baseline](https://github.com/scipag/HardeningKitty/blob/master/lists/finding_list_0x6d69636b_user.csv) against trusted copies.
+2. Follow the [publisher instructions](https://github.com/scipag/HardeningKitty#readme). Open a standard PowerShell session in the extracted folder. Confirm access controls on the working directory.
+3. The following manual command reads user settings and writes evidence. Stop if policy blocks it. Do not elevate or bypass restrictions.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -34,11 +28,11 @@ $end.ToString('o')
 $csv
 ```
 
-Record the UTC times, pseudonymous asset and user identifiers, authorized session ID, module and list hashes, PowerShell version, Windows language, warnings and completion status in a protected collection record. The [upstream writer](https://github.com/scipag/HardeningKitty/blob/master/HardeningKitty.psm1#L3375-L3382) appends rows. Never reuse a filename. Quarantine partial or appended exports. A parseable file alone cannot prove completion. Do not edit, resave in Excel or upload evidence.
+Record the session, device and profile aliases, UTC times, hashes, versions, locale, warnings and completion status privately. The [writer](https://github.com/scipag/HardeningKitty/blob/master/HardeningKitty.psm1#L3375-L3382) appends rows. Always use a new filename and quarantine partial or appended exports.
 
-## 2. Verify the real import locally
+## Verify the import
 
-Use a shell where CyberAudit-TN is already available. Work only in the restricted folder. This comparison requires an unredacted private JSON. If that is prohibited, use the redacted workflow in [INTEGRATIONS.md](INTEGRATIONS.md) and record that full source comparison was skipped.
+This comparison requires private, unredacted JSON. If policy prohibits it, follow the [masked import procedure](INTEGRATIONS.md) and document that full comparison was skipped.
 
 ```powershell
 Set-Location -LiteralPath $work
@@ -74,20 +68,14 @@ if ($LASTEXITCODE -ne 0) { throw 'Output verification failed' }
 if ((Get-FileHash -LiteralPath $csv).Hash -ne $before) { throw 'CSV changed' }
 ```
 
-Compare the JSON digest to the one printed at import and retain it independently. For legacy Windows-1252, confirm the source code page before specifying `--encoding cp1252` and use a matching independent decoder. Never change encoding simply to suppress an error. Check accented values against the original console when available. Encoding loss during export cannot be repaired by the importer.
+## Acceptance checklist
 
-### Acceptance checklist
+- Confirm the original CSV hash, the independently retained JSON digest and all [upstream fields](https://github.com/scipag/HardeningKitty/blob/master/HardeningKitty.psm1#L1840-L1853). Use a matching decoder for legacy encodings.
+- Reconcile counted rows plus duplicates against the input. Check unexpected verdicts, defaults and language warnings.
+- Compare both dashboard languages and PDFs. Repeat in a fresh folder with `--redact` and inspect all outputs for sensitive content.
+- Retain the review date, versions, counts, exceptions and outcome privately.
 
-- Confirm the collector finished. Reconcile any skipped or inaccessible controls with collection warnings. A list length is not a required row count.
-- Compare first, middle and last rows, every unfamiliar verdict and representative passes/failures against [upstream fields](https://github.com/scipag/HardeningKitty/blob/master/HardeningKitty.psm1#L1840-L1853). Check ID, category, TestResult, Result, Recommended, SeverityFinding and Severity. Missing observations alone must never produce a failure. Preserve explicit source verdicts separately from collection limitations.
-- Check that counts by status sum to counted rows and counted rows plus duplicate links equal all parsed rows. Inspect every link against **all** original columns. Verify disagreements remain visible.
-- Open `validation/audit.html` offline. Switch languages, search a known control, filter a verdict and check both PDFs against the same totals and source hash. Compare embedded downloads with the corresponding PDF hashes. Check long values, accents and page breaks.
-- Repeat import with `--redact --output masked.json` and report into a separate fresh directory. Check JSON, HTML and both PDFs for known private values before sharing. Keep hashes and manifests protected. They detect changes relative to a trusted copy and cannot certify authorship.
-- Record date, revisions, locale, encoding, counts, exceptions, reviewer and pass/fail per step. Report only non-sensitive summaries. Stop release validation on unexplained differences. Preserve originals and reproduce issues with minimal synthetic rows.
-
-## 3. Duplicate and conflict review
-
-Current behavior in `integrations/normalizer.py` is confined to one parsed CSV. Exact parsed fields include optional and unknown columns. Quoting differences alone disappear during parsing. No rows are removed.
+## Duplicates and conflicts
 
 | Input | Current handling | Review consequence |
 |---|---|---|
@@ -97,19 +85,4 @@ Current behavior in `integrations/normalizer.py` is confined to one parsed CSV. 
 | Blank ID or differing ID spelling | No exact collapse | Possible duplicates remain counted |
 | Similar native name or category | Keyword suggestion only | Cannot establish equivalence |
 
-Standalone CSV import does not classify conflicts separately. The unified command groups comparable opposing results for manual review. A passed and failed pair can represent one unresolved control. Current totals describe observations, not unique control coverage. Unredacted report loading rebuilds normalization and duplicate relationships. Redacted JSON lacks raw fields, so link consistency can be checked but original equality cannot be independently re-established. Protect the pre-redaction decision record. A trusted digest is especially important for masked output.
-
-## 4. Proposed optional execution architecture
-
-Keep offline import available without any collector. Add a separate opt-in runner with four stages.
-
-1. **Plan.** A registered adapter declares supported OS, fixed Audit-only arguments, expected artifacts, user scope, resource limits and known side effects. Verify a locally supplied module, publisher, version and signed baseline hashes. No auto-installation, tool discovery from evidence, arbitrary commands or policy changes.
-2. **Authorize.** Show the exact tool, account scope, asset, session, list hash, destination and expected writes. Require explicit single-run authorization bound to that plan. Expire approval on changes. Stop on trust prompts, insufficient permissions or elevation requirements.
-3. **Collect.** Recheck identity and hashes immediately before execution. Use a non-elevated process with fixed arguments, a fresh private directory, bounded output, timeout and cancellation. Record UTC times, locale, warnings, errors and exit status. Preserve incomplete artifacts separately and block automatic import after interruption or failed validation.
-4. **Hand off.** Bind the CSV and log digests to a protected collection record. Pass the bounded artifact through the existing registry and propagate verified warnings. Require scope validation before including it in a bundle. Retain an independent import-only path for evidence from other approved collection processes.
-
-Test denied consent, changed binaries or lists, cancellation, partial or appended exports, warning propagation and offline operation with no third-party tools installed before enabling execution.
-
-## 5. Unified reporting
-
-See the [implemented evidence and reconciliation workflow](UNIFIED.md) and [framework review queue](FRAMEWORKS.md). The original standalone capture remains separate. A subsequent paired collection tested both providers under one authorized scope.
+Standalone imports flag repeated IDs. [Unified reports](UNIFIED.md) group comparable opposing results for manual review.
