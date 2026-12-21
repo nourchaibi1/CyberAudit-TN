@@ -7,6 +7,7 @@ import os
 import secrets
 import socket
 import sqlite3
+import sys
 import threading
 import webbrowser
 from base64 import b64encode
@@ -377,7 +378,7 @@ def launch(port: int, open_browser: bool) -> None:
     local(root)
     token = secrets.token_urlsafe(32)
     with socket.socket() as sock:
-        if os.name == "nt":
+        if sys.platform == "win32":
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         sock.bind(("127.0.0.1", port))
 
