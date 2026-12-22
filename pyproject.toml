@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cyberaudit-tn"
-version = "1.0.0"
-description = "Local IT audit documentation, ANCS mapping and bilingual reports"
+version = "1.1.0"
+description = "Local security assessments, risk management and bilingual audit reports"
 requires-python = ">=3.11"
 dependencies = ["typer>=0.16,<1", "rich>=13,<16", "pydantic>=2.10,<3", "jinja2>=3.1.6,<4", "reportlab>=4.4,<5", "fastapi>=0.116,<1", "uvicorn>=0.35,<1"]
 
@@ -20,7 +20,7 @@ cyberaudit = "cyberaudit.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
-cyberaudit = ["ancs.json"]
+cyberaudit = ["ancs.json", "assessment.json"]
 "cyberaudit.reporting" = ["templates/*.html", "translations/*.json"]
 "cyberaudit.gui" = ["*.css","*.js","index.html"]
 

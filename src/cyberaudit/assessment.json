@@ -1,0 +1,2301 @@
+{
+  "sources": {
+    "ancs": "78eec45e9a732850ffb5ea9460af9269b32c7d7d2c7cd4252f7e5e0e3c7d816a",
+    "iso": "d72f990d86cfef2aa9be64b6514812a73cc08a1da6e0a20eaaa48b77867a0539"
+  },
+  "categories": {
+    "5": [
+      "Organizational security",
+      "Sécurité organisationnelle"
+    ],
+    "6": [
+      "People security",
+      "Sécurité des personnes"
+    ],
+    "7": [
+      "Physical security",
+      "Sécurité physique"
+    ],
+    "8": [
+      "Technological security",
+      "Sécurité technologique"
+    ]
+  },
+  "controls": [
+    {
+      "ref": "5.1",
+      "ancs": 6,
+      "iso": 22,
+      "summary": [
+        "Review policy ownership",
+        "Revoir le pilotage des politiques"
+      ],
+      "question": [
+        "Who approved the last policy revision and how did staff learn about it?",
+        "Qui a validé la dernière révision et comment le personnel en a-t-il été informé ?"
+      ],
+      "expected": [
+        "Signed policy and distribution log",
+        "Politique signée et journal de diffusion"
+      ]
+    },
+    {
+      "ref": "5.2",
+      "ancs": 6,
+      "iso": 24,
+      "summary": [
+        "Assign security duties",
+        "Attribuer les missions de sécurité"
+      ],
+      "question": [
+        "Who takes over each security duty during absences?",
+        "Qui reprend chaque mission de sécurité en cas d’absence ?"
+      ],
+      "expected": [
+        "Role matrix and duty roster",
+        "Matrice des rôles et planning"
+      ]
+    },
+    {
+      "ref": "5.3",
+      "ancs": 7,
+      "iso": 25,
+      "summary": [
+        "Separate conflicting duties",
+        "Séparer les tâches incompatibles"
+      ],
+      "question": [
+        "Can the same person request and approve a payment change?",
+        "Une personne peut-elle demander et valider un changement de paiement ?"
+      ],
+      "expected": [
+        "Workflow permissions and sample approvals",
+        "Droits du circuit et validations"
+      ]
+    },
+    {
+      "ref": "5.4",
+      "ancs": 7,
+      "iso": 26,
+      "summary": [
+        "Check management oversight",
+        "Examiner le suivi par la direction"
+      ],
+      "question": [
+        "How did managers follow up the last missed security task?",
+        "Comment la direction a-t-elle traité la dernière tâche de sécurité oubliée ?"
+      ],
+      "expected": [
+        "Meeting minutes and action log",
+        "Comptes rendus et suivi des actions"
+      ]
+    },
+    {
+      "ref": "5.5",
+      "ancs": 7,
+      "iso": 27,
+      "summary": [
+        "Maintain authority contacts",
+        "Actualiser les contacts officiels"
+      ],
+      "question": [
+        "How quickly can staff reach the right authority during an incident?",
+        "Comment joindre rapidement l’autorité compétente en cas d’incident ?"
+      ],
+      "expected": [
+        "Contact directory and drill record",
+        "Annuaire et compte rendu d’exercice"
+      ]
+    },
+    {
+      "ref": "5.6",
+      "ancs": 8,
+      "iso": 28,
+      "summary": [
+        "Participate in specialist groups",
+        "Participer aux réseaux spécialisés"
+      ],
+      "question": [
+        "Which advice from a professional group changed a team practice?",
+        "Quel conseil d’un groupe professionnel a modifié une pratique ?"
+      ],
+      "expected": [
+        "Group bulletin and change ticket",
+        "Bulletin et ticket de changement"
+      ]
+    },
+    {
+      "ref": "5.7",
+      "ancs": 8,
+      "iso": 29,
+      "summary": [
+        "Act on threat reports",
+        "Exploiter les alertes de menace"
+      ],
+      "question": [
+        "How was a recent threat alert assessed for local impact?",
+        "Comment l’impact local d’une alerte récente a-t-il été évalué ?"
+      ],
+      "expected": [
+        "Threat bulletin and triage notes",
+        "Alerte et notes d’analyse"
+      ]
+    },
+    {
+      "ref": "5.8",
+      "ancs": 9,
+      "iso": 30,
+      "summary": [
+        "Review project safeguards",
+        "Vérifier la sécurité des projets"
+      ],
+      "question": [
+        "At which project checkpoints can security issues delay launch?",
+        "À quelles étapes un problème de sécurité peut-il retarder le lancement ?"
+      ],
+      "expected": [
+        "Project gates and sign-offs",
+        "Jalons et validations du projet"
+      ]
+    },
+    {
+      "ref": "5.9",
+      "ancs": 9,
+      "iso": 32,
+      "summary": [
+        "Reconcile assets and owners",
+        "Rapprocher actifs et responsables"
+      ],
+      "question": [
+        "Can sampled devices be traced to current owners who accept responsibility?",
+        "Les responsables actuels des appareils échantillonnés confirment-ils leur rôle ?"
+      ],
+      "expected": [
+        "Inventory extract and owner confirmations",
+        "Extrait d’inventaire et confirmations"
+      ]
+    },
+    {
+      "ref": "5.10",
+      "ancs": 10,
+      "iso": 34,
+      "summary": [
+        "Define permitted asset use",
+        "Définir les usages autorisés"
+      ],
+      "question": [
+        "How do users learn what they may do with issued equipment?",
+        "Comment les utilisateurs connaissent-ils les usages autorisés du matériel ?"
+      ],
+      "expected": [
+        "Usage rules and acknowledgments",
+        "Règles d’usage et accusés de réception"
+      ]
+    },
+    {
+      "ref": "5.11",
+      "ancs": 10,
+      "iso": 35,
+      "summary": [
+        "Recover issued assets",
+        "Récupérer le matériel confié"
+      ],
+      "question": [
+        "What happened to the equipment of the last departing employee?",
+        "Qu’est devenu le matériel du dernier salarié parti ?"
+      ],
+      "expected": [
+        "Exit checklist and return receipts",
+        "Liste de départ et reçus de restitution"
+      ]
+    },
+    {
+      "ref": "5.12",
+      "ancs": 11,
+      "iso": 36,
+      "summary": [
+        "Set sensitivity levels",
+        "Définir les niveaux de sensibilité"
+      ],
+      "question": [
+        "What data does a sampled asset hold and who assigned its sensitivity level?",
+        "Quelles données contient un actif choisi et qui a fixé leur sensibilité ?"
+      ],
+      "expected": [
+        "Data classification register and sample decision",
+        "Registre de classification et décision"
+      ]
+    },
+    {
+      "ref": "5.13",
+      "ancs": 11,
+      "iso": 37,
+      "summary": [
+        "Apply sensitivity labels",
+        "Vérifier les étiquettes de sensibilité"
+      ],
+      "question": [
+        "Do labels stay accurate after a document is exported?",
+        "Les étiquettes restent-elles exactes après export du document ?"
+      ],
+      "expected": [
+        "Label rules and exported samples",
+        "Règles de marquage et exemples exportés"
+      ]
+    },
+    {
+      "ref": "5.14",
+      "ancs": 12,
+      "iso": 39,
+      "summary": [
+        "Protect exchanges",
+        "Protéger les échanges"
+      ],
+      "question": [
+        "How was the recipient verified before the last sensitive transfer?",
+        "Comment le destinataire a-t-il été vérifié avant le dernier transfert sensible ?"
+      ],
+      "expected": [
+        "Transfer record and recipient verification",
+        "Trace de transfert et vérification du destinataire"
+      ]
+    },
+    {
+      "ref": "5.15",
+      "ancs": 14,
+      "iso": 41,
+      "summary": [
+        "Set access rules",
+        "Définir les règles d’accès"
+      ],
+      "question": [
+        "How do access rules reflect the duties of a sampled role?",
+        "Comment les règles d’accès correspondent-elles aux missions du rôle choisi ?"
+      ],
+      "expected": [
+        "Role definitions and access matrix",
+        "Fiches de poste et matrice des accès"
+      ]
+    },
+    {
+      "ref": "5.16",
+      "ancs": 15,
+      "iso": 43,
+      "summary": [
+        "Track identity lifecycles",
+        "Suivre le cycle des identités"
+      ],
+      "question": [
+        "How long did a former employee’s identity remain active?",
+        "Combien de temps le compte d’un ancien salarié est-il resté actif ?"
+      ],
+      "expected": [
+        "Departure dates and identity logs",
+        "Dates de départ et journaux des comptes"
+      ]
+    },
+    {
+      "ref": "5.17",
+      "ancs": 16,
+      "iso": 45,
+      "summary": [
+        "Protect credentials",
+        "Protéger les secrets d’accès"
+      ],
+      "question": [
+        "How does support verify identity before resetting credentials?",
+        "Comment le support vérifie-t-il l’identité avant réinitialisation ?"
+      ],
+      "expected": [
+        "Reset procedure and redacted tickets",
+        "Procédure et tickets anonymisés"
+      ]
+    },
+    {
+      "ref": "5.18",
+      "ancs": 19,
+      "iso": 47,
+      "summary": [
+        "Reassess granted rights",
+        "Réexaminer les droits accordés"
+      ],
+      "question": [
+        "Which permissions were removed at the last review?",
+        "Quels droits ont été retirés lors de la dernière revue ?"
+      ],
+      "expected": [
+        "Access review and revocation logs",
+        "Revue des accès et traces de retrait"
+      ]
+    },
+    {
+      "ref": "5.19",
+      "ancs": 20,
+      "iso": 48,
+      "summary": [
+        "Evaluate supplier exposure",
+        "Évaluer les risques fournisseurs"
+      ],
+      "question": [
+        "How is a supplier assessed before receiving access?",
+        "Comment un fournisseur est-il évalué avant tout accès ?"
+      ],
+      "expected": [
+        "Due diligence file and approval",
+        "Dossier d’évaluation et validation"
+      ]
+    },
+    {
+      "ref": "5.20",
+      "ancs": 22,
+      "iso": 51,
+      "summary": [
+        "Specify contractual safeguards",
+        "Préciser les garanties contractuelles"
+      ],
+      "question": [
+        "Which signed terms cover supplier incident reporting?",
+        "Quelles clauses signées couvrent les signalements du fournisseur ?"
+      ],
+      "expected": [
+        "Contract clauses and notification deadlines",
+        "Clauses et délais de notification"
+      ]
+    },
+    {
+      "ref": "5.21",
+      "ancs": 23,
+      "iso": 53,
+      "summary": [
+        "Trace ICT supply dependencies",
+        "Tracer les dépendances des fournisseurs TIC"
+      ],
+      "question": [
+        "Which downstream providers could interrupt a critical service?",
+        "Quels sous-traitants pourraient interrompre un service critique ?"
+      ],
+      "expected": [
+        "Dependency map and subcontractor list",
+        "Carte des dépendances et sous-traitants"
+      ]
+    },
+    {
+      "ref": "5.22",
+      "ancs": 24,
+      "iso": 55,
+      "summary": [
+        "Review supplier changes",
+        "Suivre les changements des prestataires"
+      ],
+      "question": [
+        "How was the last provider change reviewed for new exposures?",
+        "Comment les nouveaux risques du dernier changement fournisseur ont-ils été examinés ?"
+      ],
+      "expected": [
+        "Change notice and review minutes",
+        "Avis de changement et compte rendu"
+      ]
+    },
+    {
+      "ref": "5.23",
+      "ancs": 25,
+      "iso": 56,
+      "summary": [
+        "Govern cloud adoption and exit",
+        "Encadrer l’usage et la sortie du cloud"
+      ],
+      "question": [
+        "How would the team recover and remove its data when leaving the cloud service?",
+        "Comment récupérer puis supprimer les données en quittant le service cloud ?"
+      ],
+      "expected": [
+        "Exit plan and export test",
+        "Plan de sortie et test d’export"
+      ]
+    },
+    {
+      "ref": "5.24",
+      "ancs": 26,
+      "iso": 59,
+      "summary": [
+        "Prepare incident playbooks",
+        "Préparer les procédures d’incident"
+      ],
+      "question": [
+        "Can the on-call team follow the response plan without its author?",
+        "L’équipe de garde peut-elle appliquer le plan sans son auteur ?"
+      ],
+      "expected": [
+        "Response guide and exercise results",
+        "Guide de réponse et résultats d’exercice"
+      ]
+    },
+    {
+      "ref": "5.25",
+      "ancs": 26,
+      "iso": 61,
+      "summary": [
+        "Triage security events",
+        "Qualifier les événements de sécurité"
+      ],
+      "question": [
+        "Why was a sampled alert escalated or dismissed?",
+        "Pourquoi une alerte choisie a-t-elle été transmise ou classée ?"
+      ],
+      "expected": [
+        "Triage criteria and event ticket",
+        "Critères de tri et ticket"
+      ]
+    },
+    {
+      "ref": "5.26",
+      "ancs": 27,
+      "iso": 61,
+      "summary": [
+        "Coordinate incident response",
+        "Coordonner la réponse aux incidents"
+      ],
+      "question": [
+        "Who coordinated containment during the latest incident?",
+        "Qui a coordonné le confinement lors du dernier incident ?"
+      ],
+      "expected": [
+        "Incident timeline and communications",
+        "Chronologie et échanges"
+      ]
+    },
+    {
+      "ref": "5.27",
+      "ancs": 28,
+      "iso": 62,
+      "summary": [
+        "Apply incident lessons",
+        "Exploiter les retours d’incident"
+      ],
+      "question": [
+        "What changed after the last incident review?",
+        "Qu’est-ce qui a changé après le dernier retour d’expérience ?"
+      ],
+      "expected": [
+        "Review report and closed actions",
+        "Bilan et actions clôturées"
+      ]
+    },
+    {
+      "ref": "5.28",
+      "ancs": 28,
+      "iso": 63,
+      "summary": [
+        "Preserve evidence provenance",
+        "Préserver la traçabilité des preuves"
+      ],
+      "question": [
+        "Can each handoff of a sampled evidence file be reconstructed?",
+        "Peut-on retracer chaque transfert d’un fichier de preuve ?"
+      ],
+      "expected": [
+        "Custody log and hash records",
+        "Registre de conservation et empreintes"
+      ]
+    },
+    {
+      "ref": "5.29",
+      "ancs": 29,
+      "iso": 64,
+      "summary": [
+        "Maintain safeguards during disruption",
+        "Maintenir les protections en crise"
+      ],
+      "question": [
+        "Which safeguards still operate during emergency procedures?",
+        "Quelles protections restent actives en mode dégradé ?"
+      ],
+      "expected": [
+        "Continuity procedures and drill log",
+        "Procédures de continuité et journal d’exercice"
+      ]
+    },
+    {
+      "ref": "5.30",
+      "ancs": 31,
+      "iso": 65,
+      "summary": [
+        "Test ICT recovery readiness",
+        "Tester la reprise informatique"
+      ],
+      "question": [
+        "Did the last recovery exercise meet business deadlines?",
+        "Le dernier exercice de reprise a-t-il respecté les délais métier ?"
+      ],
+      "expected": [
+        "Recovery targets and measured times",
+        "Objectifs et durées mesurées"
+      ]
+    },
+    {
+      "ref": "5.31",
+      "ancs": 32,
+      "iso": 66,
+      "summary": [
+        "Track binding obligations",
+        "Recenser les obligations applicables"
+      ],
+      "question": [
+        "Who tracks changes to applicable obligations and assigns follow-up?",
+        "Qui suit les obligations applicables et répartit les actions ?"
+      ],
+      "expected": [
+        "Obligations register and update log",
+        "Registre des obligations et suivi"
+      ]
+    },
+    {
+      "ref": "5.32",
+      "ancs": 33,
+      "iso": 68,
+      "summary": [
+        "Respect intellectual rights",
+        "Respecter les droits intellectuels"
+      ],
+      "question": [
+        "Can installed software be matched to valid usage rights?",
+        "Les logiciels installés disposent-ils de droits d’usage valides ?"
+      ],
+      "expected": [
+        "License records and installation list",
+        "Licences et liste des installations"
+      ]
+    },
+    {
+      "ref": "5.33",
+      "ancs": 34,
+      "iso": 69,
+      "summary": [
+        "Safeguard retained records",
+        "Protéger les archives"
+      ],
+      "question": [
+        "How are retained records protected from unauthorized changes?",
+        "Comment les archives sont-elles protégées des modifications indues ?"
+      ],
+      "expected": [
+        "Retention schedule and access logs",
+        "Calendrier de conservation et journaux"
+      ]
+    },
+    {
+      "ref": "5.34",
+      "ancs": 35,
+      "iso": 71,
+      "summary": [
+        "Review personal data safeguards",
+        "Examiner la protection des données personnelles"
+      ],
+      "question": [
+        "How is each use of personal data tied to a stated purpose?",
+        "Comment chaque usage des données personnelles est-il relié à sa finalité ?"
+      ],
+      "expected": [
+        "Processing inventory and sample notice",
+        "Registre des traitements et notice"
+      ]
+    },
+    {
+      "ref": "5.35",
+      "ancs": 36,
+      "iso": 72,
+      "summary": [
+        "Arrange independent scrutiny",
+        "Organiser une revue indépendante"
+      ],
+      "question": [
+        "What makes reviewers independent of the activity examined?",
+        "Qu’est-ce qui garantit l’indépendance des évaluateurs ?"
+      ],
+      "expected": [
+        "Review mandate and reporting lines",
+        "Mandat de revue et organigramme"
+      ]
+    },
+    {
+      "ref": "5.36",
+      "ancs": 36,
+      "iso": 73,
+      "summary": [
+        "Check adherence to internal rules",
+        "Contrôler le respect des règles internes"
+      ],
+      "question": [
+        "How are departures from internal rules detected and resolved?",
+        "Comment les écarts aux règles internes sont-ils détectés et corrigés ?"
+      ],
+      "expected": [
+        "Inspection results and exception log",
+        "Résultats de contrôle et dérogations"
+      ]
+    },
+    {
+      "ref": "5.37",
+      "ancs": 37,
+      "iso": 74,
+      "summary": [
+        "Maintain operating instructions",
+        "Actualiser les consignes d’exploitation"
+      ],
+      "question": [
+        "Can a substitute operator complete a task using the current instructions?",
+        "Un remplaçant peut-il exécuter une tâche avec les consignes actuelles ?"
+      ],
+      "expected": [
+        "Versioned instructions and walkthrough",
+        "Consignes versionnées et démonstration"
+      ]
+    },
+    {
+      "ref": "6.1",
+      "ancs": 37,
+      "iso": 75,
+      "summary": [
+        "Check candidate vetting",
+        "Examiner les vérifications avant embauche"
+      ],
+      "question": [
+        "How are pre-hire checks tailored to a role’s exposure?",
+        "Comment les vérifications avant embauche sont-elles adaptées au poste ?"
+      ],
+      "expected": [
+        "Screening criteria and anonymized checklist",
+        "Critères et liste anonymisée"
+      ]
+    },
+    {
+      "ref": "6.2",
+      "ancs": 38,
+      "iso": 76,
+      "summary": [
+        "Define employment obligations",
+        "Préciser les engagements du personnel"
+      ],
+      "question": [
+        "Which security duties are accepted before work begins?",
+        "Quelles obligations de sécurité sont acceptées avant la prise de poste ?"
+      ],
+      "expected": [
+        "Signed terms and onboarding log",
+        "Engagements signés et suivi d’accueil"
+      ]
+    },
+    {
+      "ref": "6.3",
+      "ancs": 38,
+      "iso": 78,
+      "summary": [
+        "Evaluate staff training",
+        "Évaluer la formation des équipes"
+      ],
+      "question": [
+        "How is training effectiveness measured beyond attendance?",
+        "Comment mesure-t-on les acquis après une formation ?"
+      ],
+      "expected": [
+        "Quiz outcomes and follow-up plan",
+        "Résultats et plan de suivi"
+      ]
+    },
+    {
+      "ref": "6.4",
+      "ancs": 39,
+      "iso": 79,
+      "summary": [
+        "Review disciplinary procedures",
+        "Examiner les procédures disciplinaires"
+      ],
+      "question": [
+        "How are similar breaches handled consistently and fairly?",
+        "Comment assure-t-on un traitement équitable des manquements similaires ?"
+      ],
+      "expected": [
+        "Procedure and anonymized case review",
+        "Procédure et cas anonymisé"
+      ]
+    },
+    {
+      "ref": "6.5",
+      "ancs": 40,
+      "iso": 80,
+      "summary": [
+        "Track duties after role changes",
+        "Suivre les obligations après mobilité"
+      ],
+      "question": [
+        "Which duties survive a transfer or departure and how are they communicated?",
+        "Quelles obligations persistent après mutation ou départ et comment sont-elles rappelées ?"
+      ],
+      "expected": [
+        "Exit notices and transfer checklist",
+        "Avis de départ et liste de mutation"
+      ]
+    },
+    {
+      "ref": "6.6",
+      "ancs": 41,
+      "iso": 81,
+      "summary": [
+        "Review secrecy commitments",
+        "Revoir les engagements de confidentialité"
+      ],
+      "question": [
+        "When are confidentiality commitments renewed after duties change?",
+        "Quand les engagements de confidentialité sont-ils renouvelés après un changement de mission ?"
+      ],
+      "expected": [
+        "Signed agreements and renewal schedule",
+        "Accords signés et échéancier"
+      ]
+    },
+    {
+      "ref": "6.7",
+      "ancs": 42,
+      "iso": 82,
+      "summary": [
+        "Protect remote work",
+        "Sécuriser le travail à distance"
+      ],
+      "question": [
+        "How is remote access approved and protected outside the office?",
+        "Comment l’accès distant est-il autorisé et protégé hors site ?"
+      ],
+      "expected": [
+        "Remote access approvals and connection logs",
+        "Autorisations et journaux de connexion"
+      ]
+    },
+    {
+      "ref": "6.8",
+      "ancs": 43,
+      "iso": 84,
+      "summary": [
+        "Enable staff reporting",
+        "Faciliter le signalement par le personnel"
+      ],
+      "question": [
+        "Can staff demonstrate how to report a suspicious message?",
+        "Le personnel sait-il signaler un message suspect ?"
+      ],
+      "expected": [
+        "Reporting guide and sample ticket",
+        "Guide de signalement et ticket"
+      ]
+    },
+    {
+      "ref": "7.1",
+      "ancs": 43,
+      "iso": 85,
+      "summary": [
+        "Inspect site boundaries",
+        "Inspecter les limites du site"
+      ],
+      "question": [
+        "Where could a visitor bypass the site boundary?",
+        "Où un visiteur pourrait-il contourner le périmètre du site ?"
+      ],
+      "expected": [
+        "Site plan and inspection notes",
+        "Plan du site et notes de visite"
+      ]
+    },
+    {
+      "ref": "7.2",
+      "ancs": 44,
+      "iso": 86,
+      "summary": [
+        "Control site entry",
+        "Contrôler les entrées du site"
+      ],
+      "question": [
+        "How are expired badges and visitor passes disabled?",
+        "Comment les badges expirés et les laissez-passer sont-ils désactivés ?"
+      ],
+      "expected": [
+        "Badge logs and visitor register",
+        "Journaux des badges et registre des visiteurs"
+      ]
+    },
+    {
+      "ref": "7.3",
+      "ancs": 47,
+      "iso": 88,
+      "summary": [
+        "Secure work areas",
+        "Sécuriser les locaux"
+      ],
+      "question": [
+        "Who checks that sensitive rooms are locked after hours?",
+        "Qui vérifie la fermeture des locaux sensibles le soir ?"
+      ],
+      "expected": [
+        "Closing checklist and inspection log",
+        "Liste de fermeture et rondes"
+      ]
+    },
+    {
+      "ref": "7.4",
+      "ancs": 47,
+      "iso": 89,
+      "summary": [
+        "Observe physical access",
+        "Surveiller les accès physiques"
+      ],
+      "question": [
+        "Who investigates unexpected entries after hours?",
+        "Qui enquête sur les entrées inhabituelles hors horaires ?"
+      ],
+      "expected": [
+        "Alarm events and response records",
+        "Alertes et interventions"
+      ]
+    },
+    {
+      "ref": "7.5",
+      "ancs": 48,
+      "iso": 90,
+      "summary": [
+        "Mitigate environmental hazards",
+        "Réduire les risques environnementaux"
+      ],
+      "question": [
+        "How are fire and water hazards near equipment managed?",
+        "Comment les risques de feu et de fuite près du matériel sont-ils gérés ?"
+      ],
+      "expected": [
+        "Inspection certificates and sensor tests",
+        "Certificats et tests des capteurs"
+      ]
+    },
+    {
+      "ref": "7.6",
+      "ancs": 50,
+      "iso": 91,
+      "summary": [
+        "Set restricted area practices",
+        "Encadrer le travail en zone sensible"
+      ],
+      "question": [
+        "How is maintenance work supervised in restricted areas?",
+        "Comment les interventions en zone réservée sont-elles surveillées ?"
+      ],
+      "expected": [
+        "Work permits and escort records",
+        "Autorisations et registre d’accompagnement"
+      ]
+    },
+    {
+      "ref": "7.7",
+      "ancs": 51,
+      "iso": 92,
+      "summary": [
+        "Prevent unattended exposure",
+        "Protéger bureaux et écrans sans surveillance"
+      ],
+      "question": [
+        "What can a passerby see at an unattended desk?",
+        "Que peut voir un passant à un poste inoccupé ?"
+      ],
+      "expected": [
+        "Walkthrough notes and lock settings",
+        "Notes de visite et verrouillage"
+      ]
+    },
+    {
+      "ref": "7.8",
+      "ancs": 52,
+      "iso": 93,
+      "summary": [
+        "Check equipment placement",
+        "Examiner l’installation du matériel"
+      ],
+      "question": [
+        "How does equipment placement limit damage or interference?",
+        "Comment l’emplacement du matériel limite-t-il les dommages ?"
+      ],
+      "expected": [
+        "Layout and inspection photos",
+        "Plan et photos de visite"
+      ]
+    },
+    {
+      "ref": "7.9",
+      "ancs": 53,
+      "iso": 94,
+      "summary": [
+        "Protect assets away from site",
+        "Protéger les actifs hors site"
+      ],
+      "question": [
+        "How is portable equipment tracked and protected in transit?",
+        "Comment le matériel portable est-il suivi et protégé en déplacement ?"
+      ],
+      "expected": [
+        "Loan log and custody instructions",
+        "Registre des prêts et consignes"
+      ]
+    },
+    {
+      "ref": "7.10",
+      "ancs": 55,
+      "iso": 95,
+      "summary": [
+        "Track storage media",
+        "Suivre les supports de données"
+      ],
+      "question": [
+        "Can a removable drive be traced through disposal?",
+        "Peut-on suivre un support amovible jusqu’à sa destruction ?"
+      ],
+      "expected": [
+        "Media ledger and disposal receipt",
+        "Registre des supports et reçu"
+      ]
+    },
+    {
+      "ref": "7.11",
+      "ancs": 57,
+      "iso": 97,
+      "summary": [
+        "Check utility resilience",
+        "Vérifier la continuité des services essentiels"
+      ],
+      "question": [
+        "How long can operations continue after a power failure?",
+        "Combien de temps l’activité tient-elle après une coupure électrique ?"
+      ],
+      "expected": [
+        "UPS load test and maintenance log",
+        "Essai en charge et entretien des onduleurs"
+      ]
+    },
+    {
+      "ref": "7.12",
+      "ancs": 58,
+      "iso": 98,
+      "summary": [
+        "Protect cable routes",
+        "Protéger les chemins de câbles"
+      ],
+      "question": [
+        "Which cable routes are exposed to tampering or damage?",
+        "Quels câbles restent exposés aux manipulations ou dommages ?"
+      ],
+      "expected": [
+        "Route diagram and inspection notes",
+        "Schéma de câblage et inspection"
+      ]
+    },
+    {
+      "ref": "7.13",
+      "ancs": 59,
+      "iso": 99,
+      "summary": [
+        "Oversee equipment servicing",
+        "Encadrer la maintenance du matériel"
+      ],
+      "question": [
+        "How is access controlled during a repair?",
+        "Comment les accès sont-ils encadrés pendant une réparation ?"
+      ],
+      "expected": [
+        "Maintenance orders and service log",
+        "Ordres de travail et suivi des réparations"
+      ]
+    },
+    {
+      "ref": "7.14",
+      "ancs": 60,
+      "iso": 100,
+      "summary": [
+        "Verify sanitization before reuse",
+        "Vérifier l’effacement avant réemploi"
+      ],
+      "question": [
+        "Who verifies data erasure before devices are reassigned?",
+        "Qui vérifie l’effacement avant réattribution du matériel ?"
+      ],
+      "expected": [
+        "Erasure certificate and asset transfer",
+        "Certificat d’effacement et transfert"
+      ]
+    },
+    {
+      "ref": "8.1",
+      "ancs": 61,
+      "iso": 101,
+      "summary": [
+        "Review endpoint safeguards",
+        "Examiner la protection des postes"
+      ],
+      "question": [
+        "Which devices fall outside the managed baseline?",
+        "Quels appareils échappent à la configuration de référence ?"
+      ],
+      "expected": [
+        "Device inventory and posture report",
+        "Inventaire et état de protection"
+      ]
+    },
+    {
+      "ref": "8.2",
+      "ancs": 63,
+      "iso": 103,
+      "summary": [
+        "Limit elevated privileges",
+        "Limiter les privilèges élevés"
+      ],
+      "question": [
+        "Which elevated grants still have a current business need?",
+        "Quels privilèges répondent encore à un besoin métier ?"
+      ],
+      "expected": [
+        "Privilege approvals and expiry dates",
+        "Autorisations et dates d’expiration"
+      ]
+    },
+    {
+      "ref": "8.3",
+      "ancs": 64,
+      "iso": 105,
+      "summary": [
+        "Enforce data restrictions",
+        "Appliquer les restrictions d’accès aux données"
+      ],
+      "question": [
+        "Can a user outside the approved group read a restricted record?",
+        "Un utilisateur hors du groupe autorisé peut-il lire une fiche restreinte ?"
+      ],
+      "expected": [
+        "Permission export and access test",
+        "Export des droits et test d’accès"
+      ]
+    },
+    {
+      "ref": "8.4",
+      "ancs": 66,
+      "iso": 107,
+      "summary": [
+        "Restrict source repositories",
+        "Restreindre les dépôts de code"
+      ],
+      "question": [
+        "Who can merge changes to protected branches?",
+        "Qui peut fusionner des changements sur les branches protégées ?"
+      ],
+      "expected": [
+        "Repository roles and merge history",
+        "Rôles du dépôt et historique de fusion"
+      ]
+    },
+    {
+      "ref": "8.5",
+      "ancs": 67,
+      "iso": 108,
+      "summary": [
+        "Test login protections",
+        "Tester les protections de connexion"
+      ],
+      "question": [
+        "Which login paths bypass the usual identity checks?",
+        "Quels parcours de connexion évitent les vérifications habituelles ?"
+      ],
+      "expected": [
+        "Authentication settings and login logs",
+        "Paramètres et journaux d’authentification"
+      ]
+    },
+    {
+      "ref": "8.6",
+      "ancs": 68,
+      "iso": 109,
+      "summary": [
+        "Plan resource capacity",
+        "Planifier les capacités techniques"
+      ],
+      "question": [
+        "How does the team act on rising resource usage?",
+        "Comment l’équipe réagit-elle à une hausse de consommation ?"
+      ],
+      "expected": [
+        "Capacity trends and alert tickets",
+        "Tendances et tickets d’alerte"
+      ]
+    },
+    {
+      "ref": "8.7",
+      "ancs": 69,
+      "iso": 111,
+      "summary": [
+        "Check malware defenses",
+        "Vérifier les défenses antimalware"
+      ],
+      "question": [
+        "How are devices with inactive malware protection detected?",
+        "Comment repère-t-on les appareils sans protection active ?"
+      ],
+      "expected": [
+        "Agent health report and incident tickets",
+        "État des agents et tickets"
+      ]
+    },
+    {
+      "ref": "8.8",
+      "ancs": 72,
+      "iso": 113,
+      "summary": [
+        "Track vulnerability remediation",
+        "Suivre la correction des vulnérabilités"
+      ],
+      "question": [
+        "How was a recent vulnerability tracked through verified remediation?",
+        "Comment une faille récente a-t-elle été suivie jusqu’à vérification du correctif ?"
+      ],
+      "expected": [
+        "Host-specific remediation ticket and retest",
+        "Ticket lié à l’hôte et résultat du nouveau test"
+      ]
+    },
+    {
+      "ref": "8.9",
+      "ancs": 74,
+      "iso": 116,
+      "summary": [
+        "Compare settings to baselines",
+        "Comparer les réglages au profil attendu"
+      ],
+      "question": [
+        "Which deviations from the approved build are still open?",
+        "Quels écarts au profil validé restent ouverts ?"
+      ],
+      "expected": [
+        "Baseline and configuration comparison",
+        "Référence et comparaison des paramètres"
+      ]
+    },
+    {
+      "ref": "8.10",
+      "ancs": 74,
+      "iso": 118,
+      "summary": [
+        "Verify data removal",
+        "Vérifier la suppression des données"
+      ],
+      "question": [
+        "How was deletion verified across live copies and replicas?",
+        "Comment la suppression a-t-elle été vérifiée sur les copies et répliques ?"
+      ],
+      "expected": [
+        "Deletion log and replica check",
+        "Journal de suppression et contrôle des répliques"
+      ]
+    },
+    {
+      "ref": "8.11",
+      "ancs": 75,
+      "iso": 120,
+      "summary": [
+        "Obscure sensitive fields",
+        "Masquer les champs sensibles"
+      ],
+      "question": [
+        "Which roles can see unmasked sensitive fields?",
+        "Quels rôles voient les champs sensibles en clair ?"
+      ],
+      "expected": [
+        "Masking rules and role-based samples",
+        "Règles de masquage et exemples par rôle"
+      ]
+    },
+    {
+      "ref": "8.12",
+      "ancs": 75,
+      "iso": 122,
+      "summary": [
+        "Control data leakage",
+        "Limiter les fuites de données"
+      ],
+      "question": [
+        "How is an unauthorized outbound transfer detected and handled?",
+        "Comment un transfert sortant interdit est-il détecté puis traité ?"
+      ],
+      "expected": [
+        "Leak prevention rules and alert review",
+        "Règles de prévention et analyse des alertes"
+      ]
+    },
+    {
+      "ref": "8.13",
+      "ancs": 76,
+      "iso": 123,
+      "summary": [
+        "Test backup recovery",
+        "Tester la restauration des sauvegardes"
+      ],
+      "question": [
+        "When was a restored backup last checked for completeness?",
+        "Quand la dernière restauration a-t-elle été vérifiée pour son intégralité ?"
+      ],
+      "expected": [
+        "Restore log and reconciliation results",
+        "Journal de restauration et rapprochement"
+      ]
+    },
+    {
+      "ref": "8.14",
+      "ancs": 78,
+      "iso": 125,
+      "summary": [
+        "Check failover capacity",
+        "Vérifier les possibilités de bascule"
+      ],
+      "question": [
+        "What happened when a critical component failed during a drill?",
+        "Que s’est-il passé lors de la panne simulée d’un composant critique ?"
+      ],
+      "expected": [
+        "Failover report and availability metrics",
+        "Rapport de bascule et disponibilité"
+      ]
+    },
+    {
+      "ref": "8.15",
+      "ancs": 79,
+      "iso": 126,
+      "summary": [
+        "Review log production and protection",
+        "Examiner la production et la protection des journaux"
+      ],
+      "question": [
+        "Can a sampled action be traced in logs protected from alteration?",
+        "Peut-on retracer une action dans des journaux protégés des modifications ?"
+      ],
+      "expected": [
+        "Event sample and log permissions",
+        "Extrait de journal et droits"
+      ]
+    },
+    {
+      "ref": "8.16",
+      "ancs": 81,
+      "iso": 129,
+      "summary": [
+        "Evaluate anomaly detection",
+        "Évaluer la détection des anomalies"
+      ],
+      "question": [
+        "Which unusual activity produced an alert that someone investigated?",
+        "Quelle activité inhabituelle a déclenché une enquête ?"
+      ],
+      "expected": [
+        "Detection rule and investigation record",
+        "Règle de détection et dossier d’enquête"
+      ]
+    },
+    {
+      "ref": "8.17",
+      "ancs": 83,
+      "iso": 131,
+      "summary": [
+        "Align system clocks",
+        "Aligner les horloges"
+      ],
+      "question": [
+        "How far apart are timestamps on systems handling the same event?",
+        "Quel décalage existe entre les horodatages d’un même événement ?"
+      ],
+      "expected": [
+        "Time source settings and drift report",
+        "Sources horaires et relevé de dérive"
+      ]
+    },
+    {
+      "ref": "8.18",
+      "ancs": 83,
+      "iso": 132,
+      "summary": [
+        "Restrict powerful utilities",
+        "Limiter les utilitaires privilégiés"
+      ],
+      "question": [
+        "Who can run tools that override normal access restrictions?",
+        "Qui peut lancer des outils qui contournent les restrictions usuelles ?"
+      ],
+      "expected": [
+        "Utility permissions and execution logs",
+        "Droits des utilitaires et exécutions"
+      ]
+    },
+    {
+      "ref": "8.19",
+      "ancs": 84,
+      "iso": 133,
+      "summary": [
+        "Govern software installation",
+        "Encadrer les installations logicielles"
+      ],
+      "question": [
+        "How is a new installation authorized on production systems?",
+        "Comment une installation en production est-elle autorisée ?"
+      ],
+      "expected": [
+        "Approved software list and deployment log",
+        "Liste autorisée et déploiements"
+      ]
+    },
+    {
+      "ref": "8.20",
+      "ancs": 86,
+      "iso": 134,
+      "summary": [
+        "Review network defenses",
+        "Examiner les défenses réseau"
+      ],
+      "question": [
+        "Which network paths are permitted and who last reviewed them?",
+        "Quels flux réseau sont permis et qui les a revus ?"
+      ],
+      "expected": [
+        "Network diagram and firewall review",
+        "Schéma réseau et revue du pare-feu"
+      ]
+    },
+    {
+      "ref": "8.21",
+      "ancs": 87,
+      "iso": 135,
+      "summary": [
+        "Check network service safeguards",
+        "Vérifier les protections des services réseau"
+      ],
+      "question": [
+        "How is a network provider’s promised protection checked?",
+        "Comment vérifie-t-on les protections promises par le prestataire réseau ?"
+      ],
+      "expected": [
+        "Service agreement and performance reports",
+        "Contrat de service et rapports"
+      ]
+    },
+    {
+      "ref": "8.22",
+      "ancs": 88,
+      "iso": 137,
+      "summary": [
+        "Validate network boundaries",
+        "Valider le cloisonnement réseau"
+      ],
+      "question": [
+        "What prevents traffic between zones that must stay separate?",
+        "Qu’est-ce qui bloque les flux entre zones à isoler ?"
+      ],
+      "expected": [
+        "Enforced inter-zone rules and isolation tests",
+        "Règles interzones appliquées et tests d’isolement"
+      ]
+    },
+    {
+      "ref": "8.23",
+      "ancs": 88,
+      "iso": 138,
+      "summary": [
+        "Restrict unsafe browsing",
+        "Limiter la navigation dangereuse"
+      ],
+      "question": [
+        "How are exceptions to web filtering approved and retired?",
+        "Comment les dérogations au filtrage web sont-elles validées puis retirées ?"
+      ],
+      "expected": [
+        "Filter policy and exception register",
+        "Politique de filtrage et dérogations"
+      ]
+    },
+    {
+      "ref": "8.24",
+      "ancs": 89,
+      "iso": 139,
+      "summary": [
+        "Review encryption and keys",
+        "Examiner le chiffrement et les clés"
+      ],
+      "question": [
+        "Who authorizes key use and verifies timely rotation?",
+        "Qui autorise l’usage des clés et vérifie leur renouvellement ?"
+      ],
+      "expected": [
+        "Key inventory and rotation records",
+        "Inventaire des clés et renouvellements"
+      ]
+    },
+    {
+      "ref": "8.25",
+      "ancs": 91,
+      "iso": 141,
+      "summary": [
+        "Integrate security into development",
+        "Intégrer la sécurité au développement"
+      ],
+      "question": [
+        "Where are security reviews built into the delivery process?",
+        "À quelles étapes de livraison la sécurité est-elle examinée ?"
+      ],
+      "expected": [
+        "Delivery checklist and review tickets",
+        "Liste de livraison et tickets de revue"
+      ]
+    },
+    {
+      "ref": "8.26",
+      "ancs": 92,
+      "iso": 142,
+      "summary": [
+        "Define application safeguards",
+        "Préciser les protections applicatives"
+      ],
+      "question": [
+        "How was a security requirement translated into an acceptance test?",
+        "Comment une exigence de sécurité est-elle devenue un test de recette ?"
+      ],
+      "expected": [
+        "Requirements and test traceability",
+        "Exigences et traçabilité des tests"
+      ]
+    },
+    {
+      "ref": "8.27",
+      "ancs": 95,
+      "iso": 144,
+      "summary": [
+        "Review architecture decisions",
+        "Examiner les choix d’architecture"
+      ],
+      "question": [
+        "Which trust boundaries were examined at the last design review?",
+        "Quelles frontières de confiance ont été examinées en revue de conception ?"
+      ],
+      "expected": [
+        "Design diagram and review decisions",
+        "Schéma et décisions de conception"
+      ]
+    },
+    {
+      "ref": "8.28",
+      "ancs": 95,
+      "iso": 146,
+      "summary": [
+        "Check coding practices",
+        "Vérifier les pratiques de programmation"
+      ],
+      "question": [
+        "How did reviewers check a recent change against coding rules?",
+        "Comment une modification récente a-t-elle été vérifiée selon les règles de codage ?"
+      ],
+      "expected": [
+        "Coding guide and peer review",
+        "Guide de codage et revue par les pairs"
+      ]
+    },
+    {
+      "ref": "8.29",
+      "ancs": 97,
+      "iso": 149,
+      "summary": [
+        "Test security before release",
+        "Tester la sécurité avant livraison"
+      ],
+      "question": [
+        "Which unresolved security issues blocked or delayed release?",
+        "Quels problèmes de sécurité ont retardé une livraison ?"
+      ],
+      "expected": [
+        "Test results and release decision",
+        "Résultats de tests et décision de livraison"
+      ]
+    },
+    {
+      "ref": "8.30",
+      "ancs": 98,
+      "iso": 150,
+      "summary": [
+        "Oversee external development",
+        "Superviser le développement externe"
+      ],
+      "question": [
+        "How is vendor code checked before acceptance?",
+        "Comment le code livré par un tiers est-il vérifié avant recette ?"
+      ],
+      "expected": [
+        "Supplier deliverables and acceptance report",
+        "Livrables et procès-verbal de recette"
+      ]
+    },
+    {
+      "ref": "8.31",
+      "ancs": 99,
+      "iso": 151,
+      "summary": [
+        "Isolate development and production",
+        "Isoler développement et production"
+      ],
+      "question": [
+        "What prevents test accounts from changing production data?",
+        "Qu’est-ce qui empêche les comptes de test de modifier la production ?"
+      ],
+      "expected": [
+        "Environment permissions and isolation checks",
+        "Droits par environnement et tests d’isolement"
+      ]
+    },
+    {
+      "ref": "8.32",
+      "ancs": 100,
+      "iso": 153,
+      "summary": [
+        "Authorize and trace changes",
+        "Autoriser et tracer les changements"
+      ],
+      "question": [
+        "Can a deployed change be traced back to its approval?",
+        "Peut-on relier un changement déployé à son autorisation ?"
+      ],
+      "expected": [
+        "Change ticket and release log",
+        "Ticket et journal de livraison"
+      ]
+    },
+    {
+      "ref": "8.33",
+      "ancs": 101,
+      "iso": 154,
+      "summary": [
+        "Protect test datasets",
+        "Protéger les jeux d’essai"
+      ],
+      "question": [
+        "How is sensitive content removed from test fixtures?",
+        "Comment les données sensibles sont-elles retirées des jeux de test ?"
+      ],
+      "expected": [
+        "Sanitization process and sample dataset",
+        "Procédure et jeu de données témoin"
+      ]
+    },
+    {
+      "ref": "8.34",
+      "ancs": 102,
+      "iso": 155,
+      "summary": [
+        "Limit audit disruption",
+        "Limiter les perturbations des audits"
+      ],
+      "question": [
+        "What limits and stop conditions were agreed before audit testing?",
+        "Quelles limites et conditions d’arrêt ont été convenues avant les tests d’audit ?"
+      ],
+      "expected": [
+        "Authorized test plan and activity log",
+        "Plan de test autorisé et journal d’activité"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "ref": "8.7",
+      "legacy": "M01",
+      "source": "win-defender",
+      "relevance": "direct",
+      "reason": [
+        "Real-time status measures one endpoint defense",
+        "État de la protection en temps réel"
+      ],
+      "limit": [
+        "Check exclusions and other engines",
+        "Vérifier les exclusions et les autres moteurs"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D01"
+      }
+    },
+    {
+      "ref": "8.20",
+      "legacy": "M02",
+      "source": "win-firewall",
+      "relevance": "direct",
+      "reason": [
+        "Profile state shows local filtering activation",
+        "État du filtrage local par profil"
+      ],
+      "limit": [
+        "Inspect rules and upstream enforcement",
+        "Examiner les règles et les protections en amont"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D02"
+      }
+    },
+    {
+      "ref": "8.20",
+      "legacy": "M03",
+      "source": "win-smb1",
+      "relevance": "direct",
+      "reason": [
+        "Feature state indicates legacy protocol availability",
+        "État du protocole ancien"
+      ],
+      "limit": [
+        "Check negotiated traffic separately",
+        "Vérifier séparément le trafic négocié"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D03"
+      }
+    },
+    {
+      "ref": "8.9",
+      "legacy": "M04",
+      "source": "win-uac",
+      "relevance": "supporting",
+      "reason": [
+        "Elevation settings give a baseline sample",
+        "Échantillon de réglages d’élévation"
+      ],
+      "limit": [
+        "Compare with approved exceptions",
+        "Comparer aux dérogations approuvées"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D04"
+      }
+    },
+    {
+      "ref": "5.17",
+      "legacy": "M05",
+      "source": "win-password-policy",
+      "relevance": "direct",
+      "reason": [
+        "Local policy exposes password constraints",
+        "Contraintes locales de mot de passe"
+      ],
+      "limit": [
+        "Review credential issuance and resets",
+        "Examiner la remise et la réinitialisation des secrets"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D05"
+      }
+    },
+    {
+      "ref": "8.5",
+      "legacy": "M06",
+      "source": "win-lockout-policy",
+      "relevance": "direct",
+      "reason": [
+        "Lockout settings describe retry limits",
+        "Limites de tentatives locales"
+      ],
+      "limit": [
+        "Check remote and federated access",
+        "Contrôler les accès distants et fédérés"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D06"
+      }
+    },
+    {
+      "ref": "8.2",
+      "legacy": "M07",
+      "source": "win-local-admins",
+      "relevance": "supporting",
+      "reason": [
+        "Administrator counts by account category and source support privilege review. Names are not collected.",
+        "Les effectifs par catégorie et origine de compte facilitent la revue des privilèges. Aucun nom n’est collecté."
+      ],
+      "limit": [
+        "Verify business need and duration",
+        "Vérifier le besoin et la durée"
+      ],
+      "isoReason": [
+        "Administrator counts by account category and source support privilege review. Names are not collected.",
+        "Les effectifs par catégorie et origine de compte facilitent la revue des privilèges. Aucun nom n’est collecté."
+      ],
+      "approvedReferences": {
+        "iso": "27002-D07"
+      }
+    },
+    {
+      "ref": "5.18",
+      "legacy": "M08",
+      "source": "win-local-admins",
+      "relevance": "supporting",
+      "reason": [
+        "Local grants provide review candidates",
+        "Droits locaux à réexaminer"
+      ],
+      "limit": [
+        "Obtain approval history",
+        "Obtenir l’historique des autorisations"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D08"
+      }
+    },
+    {
+      "ref": "8.24",
+      "legacy": "M09",
+      "source": "win-bitlocker",
+      "relevance": "supporting",
+      "reason": [
+        "Volume state indicates disk protection",
+        "État du chiffrement des volumes"
+      ],
+      "limit": [
+        "Check key custody and recovery",
+        "Contrôler la garde et la récupération des clés"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D09"
+      }
+    },
+    {
+      "ref": "8.8",
+      "legacy": "M10",
+      "source": "win-updates",
+      "relevance": "supporting",
+      "reason": [
+        "Windows Update policy and service settings describe configuration. They do not establish patch history.",
+        "Les paramètres de stratégie et du service Windows Update décrivent la configuration sans établir l’historique des correctifs."
+      ],
+      "limit": [
+        "Determine missing fixes independently",
+        "Identifier séparément les mises à jour manquantes"
+      ],
+      "isoReason": [
+        "Windows Update policy and service settings describe configuration. They do not establish patch history.",
+        "Les paramètres de stratégie et du service Windows Update décrivent la configuration sans établir l’historique des correctifs."
+      ],
+      "approvedReferences": {
+        "iso": "27002-D10"
+      }
+    },
+    {
+      "ref": "8.9",
+      "legacy": "M11",
+      "source": "win-rdp",
+      "relevance": "supporting",
+      "reason": [
+        "Remote desktop state is a configuration sample",
+        "État du bureau distant"
+      ],
+      "limit": [
+        "Check approved remote access policy",
+        "Comparer aux règles d’accès distant"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D11"
+      }
+    },
+    {
+      "ref": "8.7",
+      "legacy": "HK01",
+      "source": "4407",
+      "relevance": "supporting",
+      "reason": [
+        "Excel macro policy addresses one execution path",
+        "Politique de macros Excel"
+      ],
+      "limit": [
+        "Check effective user scope",
+        "Vérifier les utilisateurs concernés"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D12"
+      }
+    },
+    {
+      "ref": "8.7",
+      "legacy": "HK02",
+      "source": "4411",
+      "relevance": "supporting",
+      "reason": [
+        "PowerPoint macro policy addresses one execution path",
+        "Politique de macros PowerPoint"
+      ],
+      "limit": [
+        "Check trusted locations",
+        "Contrôler les emplacements approuvés"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D13"
+      }
+    },
+    {
+      "ref": "8.7",
+      "legacy": "HK03",
+      "source": "4415",
+      "relevance": "supporting",
+      "reason": [
+        "Word macro policy addresses one execution path",
+        "Politique de macros Word"
+      ],
+      "limit": [
+        "Check overrides and signed content",
+        "Vérifier les exceptions et les signatures"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D14"
+      }
+    },
+    {
+      "ref": "8.9",
+      "legacy": "HK04",
+      "source": "4407",
+      "relevance": "supporting",
+      "reason": [
+        "Excel policy provides a baseline sample",
+        "Réglage de référence Excel"
+      ],
+      "limit": [
+        "Confirm approved profile",
+        "Confirmer le profil approuvé"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D15"
+      }
+    },
+    {
+      "ref": "8.15",
+      "legacy": "HK05",
+      "source": "4300",
+      "relevance": "supporting",
+      "reason": [
+        "Script logging setting identifies a potential event source",
+        "Paramètre de journalisation des scripts"
+      ],
+      "limit": [
+        "Verify delivery and retention",
+        "Vérifier la livraison et la conservation"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D16"
+      }
+    },
+    {
+      "ref": "8.1",
+      "legacy": null,
+      "source": "win-defender",
+      "relevance": "supporting",
+      "reason": [
+        "Endpoint protection state helps sample device hardening",
+        "Protection locale du poste"
+      ],
+      "limit": [
+        "Verify fleet scope and device management",
+        "Vérifier le parc et la gestion des équipements"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D17",
+        "ancs": "ANCS-D01"
+      }
+    },
+    {
+      "ref": "8.1",
+      "legacy": null,
+      "source": "win-bitlocker",
+      "relevance": "supporting",
+      "reason": [
+        "Disk encryption limits exposure of lost devices",
+        "Chiffrement utile en cas de perte"
+      ],
+      "limit": [
+        "Check protected volumes and recovery",
+        "Vérifier les volumes et la récupération"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D18",
+        "ancs": "ANCS-D02"
+      }
+    },
+    {
+      "ref": "7.9",
+      "legacy": null,
+      "source": "win-bitlocker",
+      "relevance": "supporting",
+      "reason": [
+        "Encryption can reduce exposure away from site",
+        "Chiffrement utile hors site"
+      ],
+      "limit": [
+        "Verify actual off-site use and custody",
+        "Vérifier l’usage hors site et la garde"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D19",
+        "ancs": "ANCS-D03"
+      }
+    },
+    {
+      "ref": "6.7",
+      "legacy": null,
+      "source": "win-rdp",
+      "relevance": "supporting",
+      "reason": [
+        "Remote desktop configuration informs remote work review",
+        "Configuration du bureau distant"
+      ],
+      "limit": [
+        "Check approved channels and staff practices",
+        "Examiner les canaux autorisés et les pratiques"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D20",
+        "ancs": "ANCS-D04"
+      }
+    },
+    {
+      "ref": "8.2",
+      "legacy": null,
+      "source": "win-uac",
+      "relevance": "supporting",
+      "reason": [
+        "Elevation prompts constrain privileged operations",
+        "Contrôle de l’élévation"
+      ],
+      "limit": [
+        "Check exceptions and administrator grants",
+        "Examiner les exceptions et les droits"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D21",
+        "ancs": "ANCS-D05"
+      }
+    },
+    {
+      "ref": "8.5",
+      "legacy": null,
+      "source": "win-password-policy",
+      "relevance": "supporting",
+      "reason": [
+        "Password rules affect one login factor",
+        "Règles sur un facteur de connexion"
+      ],
+      "limit": [
+        "Verify MFA and actual login paths",
+        "Vérifier les autres facteurs et les parcours"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D22",
+        "ancs": "ANCS-D06"
+      }
+    },
+    {
+      "ref": "8.9",
+      "legacy": null,
+      "source": "win-smb1",
+      "relevance": "supporting",
+      "reason": [
+        "Protocol state can be compared with a build profile",
+        "État du protocole à comparer au profil"
+      ],
+      "limit": [
+        "Obtain authorized baseline",
+        "Obtenir le profil autorisé"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D23",
+        "ancs": "ANCS-D07"
+      }
+    },
+    {
+      "ref": "5.36",
+      "legacy": null,
+      "source": "win-firewall",
+      "relevance": "supporting",
+      "reason": [
+        "Profile settings can be sampled against internal rules",
+        "Profils à rapprocher des règles internes"
+      ],
+      "limit": [
+        "Requires documented policy and exceptions",
+        "Exiger les règles et les dérogations"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D24",
+        "ancs": "ANCS-D08"
+      }
+    },
+    {
+      "ref": "8.9",
+      "legacy": null,
+      "source": "4411",
+      "relevance": "supporting",
+      "reason": [
+        "PowerPoint policy can reveal configuration drift",
+        "Écart possible du profil PowerPoint"
+      ],
+      "limit": [
+        "Check approved Office profile",
+        "Vérifier le profil Office approuvé"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D25",
+        "ancs": "ANCS-D09"
+      }
+    },
+    {
+      "ref": "8.9",
+      "legacy": null,
+      "source": "4415",
+      "relevance": "supporting",
+      "reason": [
+        "Word policy can reveal configuration drift",
+        "Écart possible du profil Word"
+      ],
+      "limit": [
+        "Check approved Office profile",
+        "Vérifier le profil Office approuvé"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D26",
+        "ancs": "ANCS-D10"
+      }
+    },
+    {
+      "ref": "8.9",
+      "legacy": null,
+      "source": "4300",
+      "relevance": "supporting",
+      "reason": [
+        "Logging configuration provides a baseline checkpoint",
+        "Point de contrôle du profil de journalisation"
+      ],
+      "limit": [
+        "Confirm policy scope and defaults",
+        "Confirmer le périmètre et les valeurs par défaut"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D27",
+        "ancs": "ANCS-D11"
+      }
+    },
+    {
+      "ref": "8.16",
+      "legacy": null,
+      "source": "4300",
+      "relevance": "supporting",
+      "reason": [
+        "Script events can feed monitoring",
+        "Scripts comme source de surveillance"
+      ],
+      "limit": [
+        "Check collection and alert handling",
+        "Vérifier la collecte et le traitement des alertes"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D28",
+        "ancs": "ANCS-D12"
+      }
+    },
+    {
+      "ref": "5.9",
+      "legacy": null,
+      "source": "local",
+      "relevance": "direct",
+      "reason": [
+        "Host and interface identifiers document one asset",
+        "Identifiants du poste et des interfaces"
+      ],
+      "limit": [
+        "Verify identity and reconcile duplicates",
+        "Confirmer l’identité et traiter les doublons"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D29",
+        "ancs": "ANCS-D13"
+      }
+    },
+    {
+      "ref": "5.9",
+      "legacy": null,
+      "source": "nmap",
+      "relevance": "direct",
+      "reason": [
+        "Imported host records provide observed inventory entries",
+        "Hôtes observés dans le XML"
+      ],
+      "limit": [
+        "Check scan scope and freshness",
+        "Vérifier le périmètre et la date"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D30",
+        "ancs": "ANCS-D14"
+      }
+    },
+    {
+      "ref": "5.9",
+      "legacy": null,
+      "source": "owner",
+      "relevance": "supporting",
+      "reason": [
+        "An owner field records responsibility claimed for one asset",
+        "Le champ indique un responsable déclaré pour cet actif"
+      ],
+      "limit": [
+        "Confirm acceptance and currency with the named owner",
+        "Confirmer que le responsable accepte toujours cette attribution"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D31",
+        "ancs": "ANCS-D15"
+      }
+    },
+    {
+      "ref": "5.12",
+      "legacy": null,
+      "source": "criticality",
+      "relevance": "supporting",
+      "reason": [
+        "Asset priority helps identify classification candidates",
+        "Priorité des actifs à examiner"
+      ],
+      "limit": [
+        "Classify the data separately",
+        "Classifier les données séparément"
+      ],
+      "condition": [
+        "Require a classification record for information held by this asset.",
+        "Exiger une preuve de classification des informations de cet actif."
+      ],
+      "approvedReferences": {
+        "iso": "27002-D32",
+        "ancs": "ANCS-D16"
+      }
+    },
+    {
+      "ref": "8.20",
+      "legacy": null,
+      "source": "local",
+      "relevance": "supporting",
+      "reason": [
+        "Addresses and gateways describe local connectivity",
+        "Adresses et passerelles locales"
+      ],
+      "limit": [
+        "Do not infer effective filtering",
+        "Vérifier le filtrage effectif"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D33",
+        "ancs": "ANCS-D17"
+      }
+    },
+    {
+      "ref": "8.21",
+      "legacy": null,
+      "source": "local",
+      "relevance": "supporting",
+      "reason": [
+        "DNS and gateway settings identify service dependencies",
+        "Dépendances DNS et passerelle"
+      ],
+      "limit": [
+        "Check service agreements and safeguards",
+        "Examiner les engagements et les protections"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D34",
+        "ancs": "ANCS-D18"
+      }
+    },
+    {
+      "ref": "8.22",
+      "legacy": null,
+      "source": "local",
+      "relevance": "supporting",
+      "reason": [
+        "Compare interface prefixes with documented zones",
+        "Comparer les préfixes aux zones documentées"
+      ],
+      "limit": [
+        "Verify routing and isolation rules",
+        "Contrôler routage et isolation"
+      ],
+      "condition": [
+        "Require separate segmentation evidence such as enforced inter-zone rules or isolation test results. IP addresses cannot establish isolation.",
+        "Exiger des règles interzones appliquées ou des résultats de tests de cloisonnement. Les adresses IP ne prouvent pas l’isolation."
+      ],
+      "approvedReferences": {
+        "iso": "27002-D35",
+        "ancs": "ANCS-D19"
+      }
+    },
+    {
+      "ref": "8.22",
+      "legacy": null,
+      "source": "nmap",
+      "relevance": "supporting",
+      "reason": [
+        "Imported addresses give a sample for zone reconciliation",
+        "Adresses à rapprocher des zones"
+      ],
+      "limit": [
+        "Visibility alone cannot establish isolation",
+        "La visibilité ne prouve pas l’isolation"
+      ],
+      "condition": [
+        "Require separate segmentation evidence such as enforced inter-zone rules or isolation test results. IP addresses cannot establish isolation.",
+        "Exiger des règles interzones appliquées ou des résultats de tests de cloisonnement. Les adresses IP ne prouvent pas l’isolation."
+      ],
+      "approvedReferences": {
+        "iso": "27002-D36",
+        "ancs": "ANCS-D20"
+      }
+    },
+    {
+      "ref": "8.8",
+      "legacy": null,
+      "source": "nmap",
+      "relevance": "supporting",
+      "reason": [
+        "Host list helps reconcile remediation scope",
+        "Liste des hôtes à rapprocher du périmètre"
+      ],
+      "limit": [
+        "No vulnerability or patch determination",
+        "Aucun diagnostic de vulnérabilité"
+      ],
+      "condition": [
+        "Require a vulnerability management or remediation record tied to the observed host.",
+        "Exiger un dossier de gestion des vulnérabilités ou de correction lié à l’hôte observé."
+      ],
+      "approvedReferences": {
+        "iso": "27002-D37",
+        "ancs": "ANCS-D21"
+      }
+    },
+    {
+      "ref": "5.28",
+      "legacy": null,
+      "source": "local",
+      "relevance": "supporting",
+      "reason": [
+        "A stored snapshot has a traceable file reference",
+        "Référence du fichier de relevé"
+      ],
+      "limit": [
+        "Review custody and admissibility separately",
+        "Examiner la garde et la recevabilité"
+      ],
+      "approvedReferences": {
+        "iso": "27002-D38",
+        "ancs": "ANCS-D22"
+      }
+    }
+  ]
+}

@@ -1,4 +1,6 @@
-# Risk assessment and remediation
+# CLI risk assessment and remediation
+
+For the graphical workflow, see [risk scenarios and residual exposure](risk-v1.1.md).
 
 Risk scores are auditor estimates for a [unified assessment](UNIFIED.md). They leave technical results and regulatory review decisions unchanged.
 

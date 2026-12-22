@@ -44,6 +44,8 @@ const paths = [
   "M12 16V3M6 9l6-6 6 6M3 17v4h18v-4",
   "M5 5l14 14M5 19L19 5",
   "M12 2v10M6 5a9 9 0 1012 0",
+  "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
+  "M3 4h18v6H3zM3 14h18v6H3zM7 7h1M7 17h1",
 ];
 const icon = (i) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[i]}"/></svg>`;
@@ -61,6 +63,9 @@ const titles = () =>
       "Evidence management",
       "Reports",
       "Settings",
+      "Network assessment",
+      "Asset inventory",
+      "Audit Assessment",
     ],
     [
       "Vue d’ensemble",
@@ -74,6 +79,9 @@ const titles = () =>
       "Gestion des preuves",
       "Rapports",
       "Paramètres",
+      "Évaluation réseau",
+      "Inventaire des actifs",
+      "Questionnaire d’audit",
     ],
   );
 const L = (k) =>
@@ -96,8 +104,17 @@ const L = (k) =>
     unscored: t("Unscored", "Sans score"),
     linked: t("Linked", "Associé"),
     sim: t("Simulated", "Simulation"),
+    network_import: t("Network report imported", "Rapport réseau importé"),
+    local_snapshot: t(
+      "Local configuration recorded",
+      "Configuration locale enregistrée",
+    ),
+    asset_edit: t("Asset updated", "Actif mis à jour"),
     create: t("Audit started", "Audit démarré"),
+    answer: t("Audit assessment", "Questionnaire d’audit"),
     save: t("Risk updated", "Risque modifié"),
+    matrix: t("Matrix thresholds", "Seuils de la matrice"),
+    lifecycle: t("Risk review", "Revue du risque"),
     scan: t("Check", "Contrôle"),
     upload: t("Import", "Import"),
     combine: t("Combined", "Rapprochement"),
@@ -205,6 +222,18 @@ async function api(op, data = {}, id = a?.id) {
         "Checking scope, provenance and hashes…",
         "Contrôle du périmètre, de la provenance et des empreintes…",
       ),
+      local_preview: t(
+        "Reading this PC’s interface settings…",
+        "Lecture des interfaces de ce poste…",
+      ),
+      local_snapshot: t(
+        "Verifying the configuration and updating inventory…",
+        "Vérification de la configuration et mise à jour de l’inventaire…",
+      ),
+      network_import: t(
+        "Validating XML and updating inventory…",
+        "Validation du XML et mise à jour de l’inventaire…",
+      ),
       upload: t("Validating file…", "Validation du fichier…"),
       scan: state?.checks[data.code],
     }[op],
@@ -226,18 +255,40 @@ async function api(op, data = {}, id = a?.id) {
               "Scope validation failed. Check the original files, provider versions, window and trusted digest.",
               "Échec de validation. Vérifiez les originaux, les versions, la période et l’empreinte de confiance.",
             )
-          : op === "upload"
+          : op === "network_import"
             ? t(
-                "Import rejected. Check file type, size, encoding, version and simulation mode.",
-                "Import refusé. Vérifiez le type, la taille, l’encodage, la version et le mode de simulation.",
+                "Check authorization, scope, XML format and duplicate reports.",
+                "Vérifiez l’autorisation, le périmètre, le format XML et les doublons.",
               )
-            : t(
-                "Could not save. Check the inputs and evidence integrity, then reopen the audit.",
-                "Échec. Vérifiez les données et l’intégrité des preuves, puis rouvrez l’audit.",
-              ),
+            : op === "inventory_export"
+              ? t(
+                  "Verify original evidence before exporting.",
+                  "Vérifiez les preuves originales avant l’export.",
+                )
+              : op === "local_snapshot"
+                ? t(
+                    "Could not confirm the configuration. Close this window and review the current settings again.",
+                    "Impossible de confirmer la configuration. Fermez cette fenêtre et vérifiez à nouveau les paramètres.",
+                  )
+                : op === "local_preview"
+                  ? t(
+                      "Local settings unavailable. Check Windows permissions.",
+                      "Configuration locale indisponible. Vérifiez les autorisations Windows.",
+                    )
+                  : op === "upload"
+                    ? t(
+                        "Import rejected. Check file type, size, encoding, version and simulation mode.",
+                        "Import refusé. Vérifiez le type, la taille, l’encodage, la version et le mode de simulation.",
+                      )
+                    : t(
+                        "Could not save. Check the inputs and evidence integrity, then reopen the audit.",
+                        "Échec. Vérifiez les données et l’intégrité des preuves, puis rouvrez l’audit.",
+                      ),
     );
   let result = await res.json();
-  if (op !== "download" && op !== "shutdown") {
+  if (
+    !["download", "shutdown", "inventory_export", "local_preview"].includes(op)
+  ) {
     state = result;
     a = result.audit;
     fr = state.settings.lang === "fr";
@@ -251,16 +302,21 @@ function draw(dest = page) {
   const names = titles();
   $("#rail").innerHTML =
     `<div class="brand">${icon(11)}<div>CyberAudit<span>-TN</span></div></div>` +
-    names
+    [0, 1, 2, 11, 12, 3, 4, 13, 5, 6, 7, 8, 9, 10]
       .map(
-        (name, i) =>
+        (i) =>
           (i === 0 || i === 2 || i === 5 || i === 8
             ? `<div class="navtitle">${{ 0: t("Workspace", "Espace de travail"), 2: t("Assessment", "Évaluation"), 5: t("Risk & treatment", "Risques et traitement"), 8: t("Records", "Dossiers") }[i]}</div>`
             : "") +
-          btn(name, "page:" + i, "navitem" + (i === page ? " active" : ""), i),
+          btn(
+            names[i],
+            "page:" + i,
+            "navitem" + (i === page ? " active" : ""),
+            i === 11 ? 20 : i === 12 ? 21 : i === 13 ? 4 : i,
+          ),
       )
       .join("") +
-    `<div class="foot"><div class="row"><span class="led"></span>${t("Local workspace", "Espace local")}</div><small>127.0.0.1 · v1.0.0</small></div>`;
+    `<div class="foot"><div class="row"><span class="led"></span>${t("Local workspace", "Espace local")}</div><small>127.0.0.1 · v1.1.0</small></div>`;
   $("header").innerHTML =
     btn("Menu", "menu", "menu", 15) +
     `<div class="crumb">${icon(1)}<small>${t("Workspace", "Espace local")}</small>${icon(13)}<b>${names[page]}</b></div><select id="auditSwitch" aria-label="Audit">${!a ? opt("", t("Open audit", "Ouvrir un audit"), "") : ""}${state.audits.map((o) => opt(o.id, o.info.organization + " / " + o.info.asset, a?.id)).join("")}</select>` +
@@ -270,21 +326,11 @@ function draw(dest = page) {
     `<div class="between title"><div><h1>${names[page]}</h1><p class="sub">${a ? esc(a.info.organization) + " · " + esc(a.info.asset) + " " + (a.info.simulated ? badge("sim") : "") : t("Local Windows audit workspace", "Espace local d’audit Windows")}</p></div>${page < 2 ? newButton() : a ? badge("ok", t("Saved locally", "Enregistré localement")) : ""}</div>` +
     (!a && page > 1 && page !== 10
       ? welcome()
-      : a && !a.rows.length && [5, 6, 7].includes(page)
-        ? box(
-            t("Assessment required", "Évaluation requise"),
-            hint(
-              t(
-                "No assessment is available to score. Review evidence integrity or import a Windows assessment.",
-                "Aucune évaluation disponible pour la cotation. Vérifiez l’intégrité des preuves ou importez une évaluation Windows.",
-              ),
-            ) +
-              btn(
-                titles()[a.native ? 8 : 2],
-                "page:" + (a.native ? 8 : 2),
-                "primary",
-              ),
-          )
+      : a && !a.rows.length && !a.risks.length && [5,6,7].includes(page)
+        ? box(t("Start a risk assessment","Commencer une appréciation des risques"),
+            hint(t("Create a scenario or import an assessment. Check the integrity of any missing sources.",
+                   "Créez un scénario ou importez une évaluation. Vérifiez l’intégrité des sources manquantes.")) +
+            riskTools() + btn(titles()[a.native ? 8 : 2], "page:"+(a.native ? 8 : 2)))
         : [
             overview,
             audits,
@@ -297,8 +343,14 @@ function draw(dest = page) {
             evidence,
             reports,
             settings,
+            networkView,
+            inventoryView,
+            questionnaireView,
           ][page]());
+  if ($("#questionFilters")) filterQuestions();
   if ($("#riskRows")) riskTable();
+  if ($("#assetRows")) renderAssets();
+  if ($("#controlList")) renderControls();
   filterRows();
   updateChecks();
   pairingStatus();
@@ -394,6 +446,8 @@ function overview() {
 const fileLabel = (k) =>
   ({
     audit: t("Windows assessment", "Évaluation Windows"),
+    nmap: "Nmap XML",
+    local: t("Local configuration", "Configuration locale"),
     native: t("Windows assessment", "Évaluation Windows"),
     csv: "HardeningKitty CSV",
     attachment: t("Supporting evidence", "Pièce justificative"),
@@ -411,6 +465,17 @@ const disclosure = (mode) =>
 function activity(h) {
   const d = h.detail;
   switch (h.action) {
+    case "matrix":
+      return esc((d.before?.thresholds || [5,10,17]).join(" / ")+" → "+d.after.thresholds.join(" / "));
+    case "network_import":
+    case "local_snapshot":
+      return (
+        fileLabel(h.action === "network_import" ? "nmap" : "local") +
+        " · " +
+        esc(d.count)
+      );
+    case "asset_edit":
+      return esc(a.assets?.[d.asset]?.history.at(-1)?.hostname || L("unknown"));
     case "scan":
       return (
         esc(state.checks[d.code] || d.code) +
@@ -452,7 +517,7 @@ function historyBox(n = 1000) {
       state.history.slice(0, n).map((h) => [
         date(h.date),
         esc(L(h.action)),
-        h.detail.risk
+        h.action === "answer" ? esc(h.detail.framework.toUpperCase()+" · "+h.detail.ref+" · "+answerLabels()[h.detail.status]) : h.detail.risk
           ? `<details><summary>${esc(a.risks.find((r) => r.id === h.detail.risk)?.finding || t("Archived finding", "Constat archivé"))} · ${esc(L(h.detail.after.progress))}</summary>${[
               "before",
               "after",
@@ -475,7 +540,7 @@ function historyBox(n = 1000) {
                             "confidence",
                           ].includes(key)
                             ? L(v)
-                            : v,
+                            : key === "lifecycle" ? lifeHistory(v) : v,
                         ),
                     )
                     .join("<br>")}</p>`,
@@ -760,11 +825,88 @@ function integrations() {
     )
   );
 }
+function assessmentPanel() {
+  const categories = state.catalog.assessment.categories;
+  return box(
+    t("Control catalog", "Catalogue des contrôles") + " · " +
+      (framework === "ANCS" ? "ANCS v3.1" : "ISO/IEC 27002:2022"),
+    `<div class="row">
+      <select id="controlCategory" aria-label="${t("Category","Catégorie")}">
+        <option value="">${t("All categories","Toutes les catégories")}</option>
+        ${Object.entries(categories).map(([id, labels]) =>
+          `<option value="${id}">${id} · ${esc(labels[+fr])}</option>`).join("")}
+      </select>
+      <input type="search" id="controlQuery" aria-label="${t("Find a control","Chercher un contrôle")}" placeholder="${t("Reference, topic or check","Référence, sujet ou test")}">
+    </div>
+    <small>${t("Approved technical references only. Each control requires an auditor decision.",
+      "Références techniques approuvées uniquement. Chaque contrôle exige une décision humaine.")}</small>
+    <div id="controlCounts" role="status"></div><div id="controlList"></div>`
+  );
+}
+
+function renderControls() {
+  const data = state.catalog.assessment;
+  const category = $("#controlCategory").value;
+  const query = $("#controlQuery").value.trim().toLowerCase();
+  const sources = new Set(a.availableSources);
+  // Extra evidence must be verified manually, outside the source inventory.
+  const present = link => !link.condition && sources.has(link.source);
+  const names = {
+    local: t("Local snapshot","Relevé local"), nmap: "Nmap XML",
+    owner: t("Asset owner","Responsable de l’actif"),
+    criticality: t("Asset criticality","Criticité de l’actif"),
+  };
+  const modes = {
+    automated: t("Automated check","Test automatisé"),
+    import: t("Imported evidence","Preuve importée"),
+    manual: t("Manual entry","Saisie manuelle"),
+  };
+  const rows = data.controls.filter(c => (!category || c.ref.startsWith(category + ".")) &&
+    [c.ref, ...c.summary, ...c.links.flatMap(l => [l.source, names[l.source], l.legacy])]
+      .join(" ").toLowerCase().includes(query));
+  const mapped = rows.filter(c => c.links.length).length;
+  const conditional = rows.filter(c => c.links.length && c.links.every(l => l.condition)).length;
+  const observed = rows.filter(c => c.links.some(present)).length;
+  $("#controlCounts").innerHTML = `<div class="row"><b>${rows.length} ${t("controls","contrôles")}</b>
+    · ${mapped - conditional} ${t("mapped unconditionally","avec lien sans condition")}
+    · ${conditional} ${t("conditional only","sous condition uniquement")} · ${observed} ${t("with evidence","avec preuve")}
+    · ${rows.length - mapped} ${t("manual only","uniquement manuels")}</div>`;
+  $("#controlList").innerHTML = rows.map(c => {
+    const ref = framework === "ANCS" ? "ancs" : "iso";
+    const title = c.links.length ? t("Technical reference","Référence technique") : t("Manual","Manuel");
+    return `<details><summary><b>${c.ref}</b> · ${esc(c.summary[+fr])}
+      <small>p. ${c[ref]} · ${title}</small></summary>
+      <small>${esc(data.categories[c.ref[0]][+fr])} · ANCS p. ${c.ancs} · ISO 27002 p. ${c.iso}</small>
+      ${c.links.map(l => {
+        const source = names[l.source] || (/^\d+$/.test(l.source) ? "HardeningKitty " : "Windows ") + l.source;
+        const role = l.relevance === "direct" ? t("Direct","Directe") : t("Supporting","À l’appui");
+        return `<p><b>${esc(l.approvedReferences[ref] || l.legacy)} · ${esc(source)}</b> · ${modes[l.mode]} · ${role} ·
+          ${l.condition ? t("Conditional","Sous condition") : present(l) ? t("Recorded","Enregistrée") : t("Unavailable","Indisponible")}
+          <br>${esc((framework === "ISO2" && l.isoReason || l.reason)[+fr])} · ${esc(l.limit[+fr])}
+          ${l.condition ? "<br>" + esc(l.condition[+fr]) : ""}</p>`;
+      }).join("") || hint(t("Technical evidence unavailable. Request records and verify practice.",
+        "Preuve technique indisponible. Demander les justificatifs et vérifier les pratiques."))}
+      </details>`;
+  }).join("") || hint(t("No matches","Aucun résultat"));
+}
+
 function mapping() {
+  const tabs = {
+    ANCS: "ANCS v3.1",
+    ISO2: "ISO/IEC 27002:2022",
+    ISO: "ISO/IEC 27001:2022 · " + t("Optional","Facultatif"),
+  };
+  return `<div class="tabs">${Object.entries(tabs).map(([k, label]) =>
+    btn(label, "framework:" + k, k === framework ? "on" : "")).join("")}
+    ${btn(t("Manage sources", "Gérer les sources"), "page:10", "flat")}</div>` +
+    (framework === "ISO" ? "" : assessmentPanel()) +
+    (framework === "ISO2" ? "" : regulatoryReview());
+}
+
+function regulatoryReview() {
   let list = state.catalog.rules.filter((r) => r.framework === framework),
     hits = new Set(a.rows.flatMap((r) => r.links.map((l) => l.id)));
   return (
-    `<div class="tabs">${["ANCS", "ISO"].map((k) => btn(k === "ISO" ? "ISO/IEC 27001:2022" : "ANCS v3.1", "framework:" + k, k === framework ? "on" : "")).join("")}${btn(t("Manage sources", "Gérer les sources"), "page:10", "flat")}</div>` +
     (framework === "ISO" && state.catalog.desktop
       ? hint(
           t(
@@ -814,8 +956,8 @@ function mapping() {
 }
 const stages = ["open", "in_progress", "pending_verification", "closed"];
 const levels = ["critical", "high", "medium", "low"];
-const classify = (n) =>
-  n >= 17 ? "critical" : n >= 10 ? "high" : n >= 5 ? "medium" : "low";
+const thresholds = () => a.method?.thresholds || [5,10,17];
+const classify = (n) => levels[3-thresholds().filter(x=>n>=x).length];
 const refs = (r) =>
   [r.ancs && "ANCS " + r.ancs, r.iso && "ISO " + r.iso]
     .filter(Boolean)
@@ -824,8 +966,8 @@ function riskEdit() {
   return (
     hint(
       t(
-        "Only observed FAIL and PARTIAL findings can be scored. Incomplete estimates stay outside the matrix. Select a finding to edit it or skip it for later.",
-        "Seuls les constats FAIL et PARTIAL observés peuvent être cotés. Les estimations incomplètes restent hors matrice. Modifiez un constat ou passez au suivant.",
+        "Score observed FAIL and PARTIAL findings or create a scenario. Only current scores with a rationale enter the matrix.",
+        "Cotez les constats FAIL et PARTIAL observés ou créez un scénario. Seuls les scores actuels justifiés entrent dans la matrice.",
       ),
     ) + riskList()
   );
@@ -839,7 +981,7 @@ function riskList() {
     page === 7
       ? t("Corrective actions", "Actions correctives")
       : t("Findings", "Constats"),
-    `<div class="row toolbar">${search()}<select id="severity" aria-label="${t("Severity", "Gravité")}">${opt("", t("All findings", "Tous les constats"), level)}${[...levels, "unscored", "awaiting", ...(page === 7 ? [] : ["evidence"]), "provisional", "validated"].map((k) => opt(k, L(k), level)).join("")}</select>${progress}${btn(t("Score ↕", "Score ↕"), "sort", "mini")}${btn(t("Reset", "Réinitialiser"), "clear", "mini")}</div><div id="riskRows"></div>`,
+    riskTools() + `<div class="row toolbar">${search()}<select id="severity" aria-label="${t("Severity", "Gravité")}">${opt("", t("All findings", "Tous les constats"), level)}${[...levels, "unscored", "awaiting", ...(page === 7 ? [] : ["evidence"]), "provisional", "validated"].map((k) => opt(k, L(k), level)).join("")}</select>${progress}${btn(t("Score ↕", "Score ↕"), "sort", "mini")}${btn(t("Reset", "Réinitialiser"), "clear", "mini")}</div><div id="riskRows"></div>`,
   );
 }
 function register() {
@@ -880,7 +1022,7 @@ function register() {
       ),
     ) +
     riskList() +
-    btn(t("Export JSON / CSV", "Exporter JSON / CSV"), "page:9", "primary", 16)
+    (a.rows.length ? btn(t("Export Windows findings · JSON / CSV", "Exporter les constats Windows · JSON / CSV"), "page:9", "primary", 16) : "")
   );
 }
 function plan() {
@@ -927,9 +1069,9 @@ function riskTable() {
     table(
       heads,
       list.map((r) => [
-        `<b>${esc(r.finding)}</b><small>${r.id} · ${esc(r.assessment)}</small>`,
+        `<b>${esc(r.finding)}</b><small>${r.id} · ${esc(r.assessment)}</small>${riskAnswers(r.id)}`,
         badge(r.severity, L(r.severity) + (r.score ? " · " + r.score : "")) +
-          `<small>${esc(r.timeframe)}</small>`,
+          `<small>${esc(r.timeframe)}</small>` + lifeSummary(r.id),
         ...(page === 7
           ? [
               `<b>${esc(r.owner || t("Unassigned", "Non attribué"))}</b><small>${esc(r.target || t("No target date", "Sans échéance"))}</small>`,
@@ -939,7 +1081,7 @@ function riskTable() {
           ? badge(r.progress) + `<small>${L(r.treatment)}</small>`
           : badge(r.validation) + `<small>${esc(L(r.status))}</small>`,
         page === 7
-          ? `<p>${esc(r.action)}</p><small>${esc(r.verification)}</small>`
+          ? `<p>${esc(a.drafts[r.id]?.lifecycle?.plan || r.action)}</p><small>${esc(r.verification)}</small>`
           : esc(refs(r) || "—"),
         btn(
           r.validation === "evidence"
@@ -957,9 +1099,11 @@ function riskTable() {
 function edit(key) {
   const r = a.risks.find((x) => x.id === key),
     d = a.drafts[key] || {},
-    obs = a.rows.find((x) => x.uid === r.evidence_id);
-  const details = `<div class="subtle stack"><b>${esc(r.finding)} · ${esc(L(r.status))}</b><p>${esc(obs.observed || L("missing"))}</p><p>${esc(r.consequence)} ${esc(r.action)}</p><small>${esc(refs(r))} · ${esc(r.assessment)}</small></div>`;
-  if (r.validation === "evidence") {
+    obs = a.rows.find((x) => x.uid === r?.evidence_id);
+  const details = key==="new" ? field("title",t("Risk scenario","Scénario de risque"),'required maxlength="400"') :
+    r.manual ? `<b>${esc(r.finding)}</b>` :
+    `<div class="subtle stack"><b>${esc(r.finding)} · ${esc(L(r.status))}</b><p>${esc(obs.observed || L("missing"))}</p><p>${esc(r.action)}</p><small>${esc(refs(r))} · ${esc(r.assessment)}</small></div>`;
+  if (r?.validation === "evidence") {
     modal(
       t("Evidence review", "Revue des preuves"),
       details + hint(esc(r.description)),
@@ -1010,17 +1154,17 @@ function edit(key) {
     ),
   );
   modal(
-    titles()[page] + " · " + esc(key),
-    details +
+    titles()[page] + " · " + (key==="new" ? t("New scenario","Nouveau scénario") : esc(key)),
+    details + lifeEditor(d.lifecycle || {},chance,harm) +
       `<div class="form">${select("likelihood", L("likelihood"), chance, String(d.likelihood || ""))}${select("impact", L("impact"), harm, String(d.impact || ""))}<div class="score wide" id="score" aria-live="polite"></div>
  ${area("rationale", L("rationale"), d.rationale)}
- ${select("confidence", L("confidence"), choices(["observed", "qualified", "limited"]), d.confidence || r.confidence)}
+ ${select("confidence", L("confidence"), [["","—"],...choices(["observed", "qualified", "limited"])], d.confidence || r?.confidence)}
  ${select("treatment", L("treatment"), choices(["pending_review", "mitigate", "accept", "avoid", "transfer"]), d.treatment)}
  ${field("owner", L("owner"), 'maxlength="400"', d.owner)}${field("target", L("target"), 'type="date"', d.target)}
  ${select("progress", L("progress"), choices(stages), d.progress)}
  ${check("validate", t("Explicitly validate this score", "Valider explicitement ce score"), d.validation === "validated")}
  ${area("notes", L("notes") + " · " + t("required for closure", "obligatoire pour clôturer"), d.notes)}</div>
- ${btn(t("Skip for now", "Passer au suivant"), "skip:" + key, "flat")}`,
+ ${key==="new"?"":btn(t("Skip for now", "Passer au suivant"), "skip:" + key, "flat")}`,
     "save",
     t("Save review", "Enregistrer"),
   );
@@ -1164,6 +1308,7 @@ function explainDisclosure() {
     mode !== "strict",
   );
 }
+const reportModules = ["executive","technical","inventory","mapping","iso27001","risk","remediation","integrity"];
 function reports() {
   return (
     box(
@@ -1171,8 +1316,8 @@ function reports() {
       (!a.rows.length
         ? hint(
             t(
-              "Import or collect an assessment before generating reports.",
-              "Importez ou collectez une évaluation avant de générer les rapports.",
+              "No active Windows results. Available modules can still be exported.",
+              "Aucun résultat Windows actif. Les modules disponibles restent exportables.",
             ),
             true,
           )
@@ -1186,10 +1331,11 @@ function reports() {
  ])}
  ${area("terms", t("Targeted terms · one per line", "Termes ciblés · un par ligne"))}</div>
  <div id="disclosure" aria-live="polite"></div>
- <h3>${t("HTML & PDF sections", "Sections HTML et PDF")}</h3><div class="row">${["technical", "mapping", "risk"].map((x, i) => check(x, t(["Technical results", "Mapping details", "Risk & remediation"], ["Résultats techniques", "Correspondances", "Risques et remédiation"])[i], true)).join("")}</div>
+ ${area("objectives",t("Audit objectives","Objectifs de l’audit"))}
+ <h3>${t("Report modules", "Modules du rapport")}</h3><div class="row">${reportModules.map((x,i)=>check(x,t(["Executive summary","Technical assessments","Inventory","ANCS & ISO 27002","ISO 27001 references","Risk register","Remediation","Evidence integrity"],["Synthèse","Évaluations techniques","Inventaire","ANCS et ISO 27002","Références ISO 27001","Registre des risques","Remédiation","Intégrité des preuves"])[i],x!=="iso27001")).join("")}</div>
  <h3>Formats</h3><div class="row">${["html", "pdf", "json", "csv"].map((x, i) => check(x, ["HTML · EN/FR", "PDF · EN/FR", "JSON", "CSV"][i], true)).join("")}</div>
- ${hint(t("HTML embeds both PDFs. Exports include all records in the active dataset. Separate CSV previews and attachments are excluded. Review sanitized copies before sharing.", "Le HTML contient les deux PDF. Les exports incluent le jeu actif complet, sans les CSV en attente ni les pièces jointes. Vérifiez les copies masquées avant diffusion."))}
- <button class="primary" ${a.rows.length ? "" : "disabled"}>${icon(9)}${t("Generate reports", "Générer les rapports")}</button></form>`,
+ ${hint(t("HTML includes both PDFs. The summary includes cross-module priorities. Attachments are excluded. Check redaction before sharing.", "Le HTML inclut les deux PDF. La synthèse regroupe les priorités des modules. Les pièces jointes sont exclues. Vérifiez le masquage avant diffusion."))}
+ <button class="primary">${icon(9)}${t("Generate reports", "Générer les rapports")}</button></form>`,
     ) + box(t("Report files", "Fichiers de rapport"), files(true))
   );
 }
@@ -1311,6 +1457,8 @@ function paginate(scroll, index = 0) {
   const size = 10,
     start = index * size;
   const visible = new Set(matches.slice(start, start + size));
+  const count = scroll.closest("#riskRows")?.querySelector(".muted");
+  if (count) count.textContent = (cell ? cell.replace("-", " × ")+" · " : "")+matches.length+" / "+a.risks.length;
   rows.forEach((row) => (row.hidden = !visible.has(row)));
   scroll.scrollTop = 0;
   const pager = scroll.nextElementSibling;
@@ -1324,7 +1472,7 @@ function paginate(scroll, index = 0) {
 function filterRows() {
   all("main .scroll").forEach((scroll) => paginate(scroll));
 }
-async function importFile(role, file) {
+async function filePayload(role, file) {
   if (
     !file ||
     file.size > 12000000 ||
@@ -1340,12 +1488,40 @@ async function importFile(role, file) {
   let text = "";
   for (let i = 0; i < body.length; i += 16384)
     text += String.fromCharCode(...body.subarray(i, i + 16384));
-  await api("upload", {
+  return {
     role,
     name: file.name,
     content: btoa(text),
     encoding: $("[name=encoding]")?.value || "auto",
-  });
+  };
+}
+async function importFile(role, file) {
+  const payload = await filePayload(role, file);
+  if (role === "nmap") {
+    if (!$("#permitXML").checked)
+      throw Error(
+        t(
+          "Confirm permission to import this report.",
+          "Confirmez l’autorisation d’importer ce rapport.",
+        ),
+      );
+    await api("network_import", {
+      authorized: true,
+      scope: $("[name=xmlScope]").value,
+      report: payload,
+    });
+    draw();
+    notify(
+      t("XML observations imported", "Observations XML importées") +
+        " · " +
+        a.files.at(-1).count +
+        " · " +
+        titles()[12] +
+        " · " +
+        assetList().length,
+    );
+    return;
+  } else await api("upload", payload);
   draw();
   notify(
     ["ancs", "iso"].includes(role) && state.settings.source !== "private"
@@ -1381,6 +1557,7 @@ async function run(fn) {
 }
 async function click(action) {
   const [op, k] = action.split(":");
+  if (op === "question") return openQuestion(k);
   if (op === "page") {
     cell = level = "";
     draw(+k);
@@ -1389,6 +1566,12 @@ async function click(action) {
   }
   if (op === "menu") return $("#rail").classList.toggle("show");
   if (op === "close") return $("dialog").close();
+  if (op === "snapshot") {
+    const preview = await api("local_preview");
+    reviewLocal(preview);
+    return;
+  }
+  if (op === "annotate") return editAsset(k);
   if (op === "new") return create();
   if (op === "open") {
     await api("open", {}, k);
@@ -1477,6 +1660,8 @@ async function click(action) {
     return;
   }
   if (op === "edit") return edit(k);
+  if (op === "scenario") return edit("new");
+  if (op === "matrix") return matrixEditor();
   if (op === "skip") {
     let list = a.risks.filter((r) => r.validation !== "evidence"),
       next = list.findIndex((r) => r.id === k) + 1;
@@ -1517,14 +1702,17 @@ async function click(action) {
     notify(t("Saved SHA-256 copied.", "Empreinte SHA-256 enregistrée copiée."));
     return;
   }
-  if (op === "download" || op === "preview") {
+  if (["download", "preview", "inventory_export"].includes(op)) {
     const ref = a.files.find((x) => x.key === k);
     if (
       op === "preview" &&
       (ref.kind !== "report" || !ref.name.endsWith(".html"))
     )
       return;
-    const file = await api("download", { key: k });
+    const file =
+      op === "inventory_export"
+        ? await api(op, { format: k, mode: $("[name=assetMode]").value })
+        : await api("download", { key: k });
     const bytes = Uint8Array.from(atob(file.body), (ch) => ch.charCodeAt(0));
     if (op === "preview") return previewReport(bytes, ref);
     const url = URL.createObjectURL(
@@ -1636,13 +1824,39 @@ async function submit(f) {
     obj = Object.fromEntries(new FormData(f)),
     key = f.dataset.key;
   let data = obj;
+  if (op === "answer") return saveAnswer(f);
   if (op === "close") return $("dialog").close();
+  if (op === "local_snapshot") {
+    data = { authorized: !!obj.authorized, preview: key };
+    $("#msg").className = "muted";
+    $("#msg").textContent = t(
+      "Checking settings and saving this PC…",
+      "Vérification et enregistrement du poste…",
+    );
+    try {
+      await api(op, data);
+    } catch (error) {
+      $("#msg").className = "error";
+      throw error;
+    }
+    $("dialog").close();
+    draw();
+    notify(
+      t(
+        "Local PC saved to inventory. No other devices contacted.",
+        "Poste enregistré dans l’inventaire. Aucun autre appareil contacté.",
+      ),
+    );
+    return;
+  }
+  if (op === "asset_edit") data = { ...obj, asset: key };
   if (op === "create")
     data = {
       ...obj,
       simulated: obj.simulated === "yes",
       authorized: !!obj.authorized,
     };
+  if (op === "matrix") data = {thresholds:["medium","high","critical"].map(k=>Number(obj[k]))};
   if (op === "save") {
     if (obj.validate && !(obj.likelihood && obj.impact && obj.rationale.trim()))
       throw Error(
@@ -1651,8 +1865,13 @@ async function submit(f) {
           "La validation exige deux notes et une justification.",
         ),
       );
+    const title = obj.title;
+    delete obj.title;
+    const lifecycle = readLifecycle(obj,f);
     const draft = {
       ...obj,
+      lifecycle,
+      confidence: obj.confidence || null,
       validation: obj.validate ? "validated" : "provisional",
       likelihood: +obj.likelihood || null,
       impact: +obj.impact || null,
@@ -1660,7 +1879,7 @@ async function submit(f) {
     delete draft.validate;
     for (const k of ["owner", "notes", "target", "rationale"])
       draft[k] = draft[k]?.trim() || null;
-    data = { risk: key, draft };
+    data = { risk: key, draft, title };
   }
   if (op === "note") data = { mapping: key, note: obj.note };
   if (op === "restore" || op === "delete") data = { key, confirm: obj.confirm };
@@ -1672,7 +1891,8 @@ async function submit(f) {
         .split("\n")
         .map((s) => s.trim())
         .filter(Boolean),
-      sections: ["technical", "risk", "mapping"].filter((x) => obj[x]),
+      objectives: obj.objectives.trim() || null,
+      sections: reportModules.filter((x) => obj[x]),
       formats: ["html", "pdf", "json", "csv"].filter((x) => obj[x]),
     };
   await api(op, data);
@@ -1717,6 +1937,9 @@ document.addEventListener("submit", (e) => {
   run(() => submit(e.target));
 });
 document.addEventListener("input", (e) => {
+  if (e.target.closest('[data-action="answer"]')) $("#msg").textContent = "";
+  if (e.target.closest("#questionFilters")) return filterQuestions();
+  if (e.target.id === "controlQuery") return renderControls();
   if (e.target.type === "search")
     e.target
       .closest(".card")
@@ -1731,8 +1954,11 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
+  if (el.id === "controlCategory") return renderControls();
   if (el.closest(".checkgrid")) updateChecks();
   if (el.id === "auditSwitch" && el.value) run(() => click("open:" + el.value));
+  if (el.name === "criticalityFilter" || el.name === "sourceFilter")
+    renderAssets();
   if (el.name === "mode") explainDisclosure();
   if (el.id === "stage") riskTable();
   if (el.id === "severity") run(() => click("level:" + el.value));

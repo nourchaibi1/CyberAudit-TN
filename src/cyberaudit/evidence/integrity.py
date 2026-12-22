@@ -33,6 +33,7 @@ Kind = Literal[
     "risk",
     "decisions",
     "txt",
+    "xml",
     "json",
 ]
 

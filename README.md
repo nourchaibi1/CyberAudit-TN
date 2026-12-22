@@ -1,20 +1,28 @@
 # CyberAudit-TN
 
-CyberAudit-TN is a local Windows audit workspace for collecting read-only evidence, reviewing security findings and tracking remediation. Auditors can work in English or French and trace findings back to the original files.
+CyberAudit-TN is a local Windows workspace for security audits. Collect evidence, assess controls, review risks and plan remediation in English or French.
 
-![Audit overview showing simulated Windows and HardeningKitty findings](docs/images/gui-overview.png)
+![Simulated Windows and HardeningKitty audit](docs/images/gui-overview.png)
 
-## Capabilities
+## Main features
 
-- Run 10 Windows checks or import an existing assessment.
-- Validate the scope, provenance and integrity of HardeningKitty Audit exports.
-- Review 16 ANCS mappings and 15 conditional ISO/IEC 27001 mappings.
-- Score risks by likelihood and impact, then track owners, due dates and closure evidence.
-- Verify SHA-256 manifests and export HTML, PDF, JSON or CSV with configurable redaction.
+- Run ten read-only [Windows checks](docs/WINDOWS_CHECKS.md) and [validate HardeningKitty Audit CSV imports](docs/INTEGRATIONS.md).
+- Record the local network configuration and inventory assets through authorized Nmap XML imports.
+- Review [93 controls per framework](docs/assessment-v1.1.md), attach evidence and link findings to shared risks.
+- [Score risks and track treatment](docs/risk-v1.1.md) with a configurable 5×5 matrix, dated verification and explicit acceptance.
+- Select modules for an [offline HTML dashboard, bilingual PDFs, JSON and CSV](docs/WINDOWS_GUI.md#evidence-and-disclosure). Verify evidence with SHA-256.
 
-![French risk register and severity matrix with simulated scores](docs/images/gui-risks-fr.png)
+![French risk report with simulated data](docs/images/report-matrix-fr.png)
 
-[Mobile view](docs/images/gui-mobile.png) · [Windows guide](docs/WINDOWS_GUI.md) · [CLI examples](docs/CLI_QUICKSTART.md) · [Risk methodology](docs/RISK_ASSESSMENT.md)
+[Questionnaire](docs/images/gui-questionnaire-en.png) · [Asset inventory](docs/images/gui-inventory-fr.png) · [Report summary](docs/images/report-summary.png) · [Mobile](docs/images/gui-mobile.png)
+
+## References and limits
+
+ANCS v3.1 and ISO/IEC 27002:2022 provide security assessment references. ISO/IEC 27001:2022 links are optional and require an authorized matching source. The risk workflow uses ISO/IEC 27005:2018 guidance, superseded by ISO/IEC 27005:2022.
+
+[Technical mappings](docs/mapping-review-v1.1.md) identify potential evidence. Regulatory conclusions require human review. The tool cannot establish compliance or certification. See [source editions and licences](docs/SOURCES.md) and [mapping verification](docs/FRAMEWORKS.md).
+
+CyberAudit-TN does not run Nmap, HardeningKitty or remediation commands. Protect the local database, backups and reports. Hashes are unsigned. Check redaction before sharing.
 
 ## Install and launch
 
@@ -29,20 +37,10 @@ cyberaudit gui
 
 You can also double-click [CyberAudit-TN.cmd](CyberAudit-TN.cmd) after installation. Keep the console open and the private launch link confidential. Press Ctrl+C to stop the local server.
 
-## Engineering and validation
+## Technology and validation
 
-Python, FastAPI, Uvicorn and SQLite serve the local HTML, CSS and JavaScript interface. Jinja2 and ReportLab generate reports.
+Python, FastAPI, Uvicorn and SQLite support the local service. The interface uses HTML, CSS and JavaScript. Reports use ReportLab and HTML templates.
 
-| Check | Result |
-|---|---|
-| Automated tests | 494 passed · 97.92% combined statement and branch coverage |
-| Edge with simulated data | 11 pages in English and French at desktop and mobile widths |
-| Earlier authorized Windows collection | 10 native and 56 imported records retained |
+For v1.1.0 on Windows 11 with Python 3.13.2, 559 tests passed with 97.25% combined statement and branch coverage. Ruff and mypy passed. Edge checks covered both languages at desktop and mobile widths, including offline report downloads. All screenshots use simulated data.
 
-## Scope and limitations
-
-- [Windows checks](docs/WINDOWS_CHECKS.md) run without elevation. Some results require additional permissions. CyberAudit-TN never launches HardeningKitty or applies fixes.
-- [Regulatory mappings](docs/FRAMEWORKS.md) support manual review. They establish neither compliance nor certification. ISO links require a matching licensed copy. See [official sources and editions](docs/SOURCES.md).
-- Protect the local database, backups and exports with Windows access controls. Hashes are unsigned. Review redacted files before sharing.
-
-[Evidence pairing](docs/UNIFIED.md) · [Import validation](docs/INTEGRATIONS.md) · [Test instructions](docs/WINDOWS_GUI.md#repeat-the-validation)
+[Windows guide](docs/WINDOWS_GUI.md) · [CLI quick start](docs/CLI_QUICKSTART.md) · [Evidence pairing](docs/UNIFIED.md) · [Repeat the checks](docs/WINDOWS_GUI.md#repeat-the-validation)

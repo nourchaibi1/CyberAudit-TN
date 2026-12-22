@@ -88,6 +88,7 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             el("[name=authorized]").check()
             submit()
             assert p.evaluate("a.info.simulated")
+            audit_id = p.evaluate("a.id")
             click('.steps [aria-current="step"]')
             assert p.evaluate("page") == 2
             nav(6)
@@ -120,12 +121,105 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             do("combine")
             assert p.evaluate("a.rows.length") == 18
             assert p.evaluate("state.catalog.rules.length") in (16, 31)
+            nav(13)
+            assert p.locator(".questionRow").count() == 93
+            el("[name=qGroup]").select_option("8")
+            assert p.locator(".questionRow").count() == 34
+            fill("qSearch", "8.22")
+            do("question:8.22")
+            assert "Nmap" in el(".qObservations").inner_text()
+            do("close")
+            fill("qSearch", "8.7")
+            do("question:8.7")
+            assert "4407" in el(".qObservations").inner_text()
+            el("[name=status]").select_option("partial")
+            el("[name=final]").check()
+            submit()
+            assert el("#msg").inner_text()
+            fill(
+                "justification",
+                "Macro protection varies across applications."
+                if lang == "en"
+                else "La protection contre les macros varie selon les applications.",
+            )
+            submit()
+            assert el("#msg").inner_text()
+            el("[name=document]").set_input_files(
+                dict(name="sample.txt", mimeType="text/plain", buffer=b"Demo")
+            )
+            el("[name=risk]").select_option(index=1)
+            fill("notes", "LAB-WS-01")
+            fill(
+                "recommendation",
+                "Apply the approved macro policy and retest Excel."
+                if lang == "en"
+                else "Appliquer la politique de macros et tester à nouveau Excel.",
+            )
+            assert not el("#msg").inner_text()
+            el("dialog").evaluate("d=>d.scrollTop=0")
+            shot("decision-" + lang)
+            submit()
+            assert p.evaluate("a.answers['ancs:8.7'].final")
+            assert "1 / 93" in el("#answerProgress").inner_text()
+            warning = "Check evidence" if lang == "en" else "Vérifier les preuves"
+            linked = p.evaluate("""() => {
+                const d = a.answers["ancs:8.7"];
+                const key = d.evidence[0], original = a.integrity[key];
+                try {
+                    delete a.integrity[key];
+                    filterQuestions();
+                    return [riskAnswers(d.risk), $("#answerProgress").innerText,
+                            $("#questions").innerText];
+                } finally {
+                    a.integrity[key] = original;
+                    filterQuestions();
+                }
+            }""")
+            assert (
+                warning in linked[0] and "0 / 93" in linked[1] and warning in linked[2]
+            )
+            assert "1 / 93" in el("#answerProgress").inner_text()
+            fill("qSearch", "")
+            el("[name=qStatus]").select_option("partial")
+            assert p.locator(".questionRow").count() == 1
+            el("[name=qFramework]").select_option("iso")
+            assert not p.locator(".questionRow").count()
+            el("[name=qStatus]").select_option("")
+            do("question:8.7")
+            el("[name=risk]").select_option(index=1)
+            submit()
+            assert p.evaluate("a.answers['ancs:8.7'].risk===a.answers['iso:8.7'].risk")
+            el("[name=qFramework]").select_option("ancs")
+            fill("qSearch", "4407")
+            p.evaluate("scrollTo(0,0)")
+            shot("questionnaire-" + lang)
             nav(4)
+            assert p.locator("#controlList details").count() == 93
+            do("framework:ISO2")
+            for category, count in zip("5678", (37, 8, 14, 34), strict=True):
+                el("#controlCategory").select_option(category)
+                assert p.locator("#controlList details").count() == count
+            el("#controlQuery").fill("win-firewall")
+            assert p.locator("#controlList details").count() == 1
+            click("#controlList summary")
+            assert "p. 134" in el("#controlList").inner_text()
+            assert ("Direct" if lang == "en" else "Directe") in el(
+                "#controlList"
+            ).inner_text()
+            el("#controlQuery").fill("")
+            click("#controlList summary")
+            shot("iso27002-" + lang)
+            do("framework:ISO")
+            assert not p.locator("#controlList").count()
+            do("framework:ANCS")
+            el("#controlCategory").select_option("6")
+            click("#controlList summary")
+            shot("ancs-" + lang)
             assert p.locator("tbody tr:visible").count() == 10
             click('[data-step="1"]')
             assert p.locator("tbody tr:visible").count() == 6
             click('[data-step="-1"]')
-            click("main details summary")
+            click("main tbody details summary")
             click('[data-do^="note:"]:visible')
             fill("note", "Demo")
             submit()
@@ -189,13 +283,244 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             fill("confirm", key)
             submit()
             nav(1)
-            click('[data-do^="open:"]')
+            do("open:" + audit_id)
+            assert p.evaluate("a.id") == audit_id
+            nav(13)
+            do("question:8.7")
+            assert el("[name=notes]").input_value() == "LAB-WS-01"
+            assert el("[name=final]").is_checked()
+            do("close")
             nav(0)
             assert p.evaluate("a.rows.length") == 18
             assert p.evaluate("a.info.simulated")
+            nav(11)
+            do("snapshot")
+            preview = el("#modal").inner_text()
+            gateway = "Default gateway" if lang == "en" else "Passerelle par défaut"
+            assert gateway in preview and "192.0.2.1" in preview
+            assert "Ethernet" in preview and "192.0.2.0/24" in preview
+            assert p.evaluate("!a.local_ref")
+            assert el("#modal [name=authorized]").evaluate(
+                "field=>!field.validity.valid"
+            )
+            click("#modal [data-do=close]")
+            assert p.evaluate("!a.local_ref")
+            do("snapshot")
+            el("#modal [name=authorized]").check()
+            submit()
+            assert p.evaluate("Object.keys(a.assets).length===1")
+            assert p.evaluate("Object.values(a.assets)[0].history[0].mac") == (
+                "02:00:00:00:01:14"
+            )
+            assert "02:00:00:00:01:14" in el("main").inner_text()
+            assert "192.0.2.0/24" in el("main").inner_text()
+            hosts = "".join(
+                f'<host endtime="1780000000"><status state="up"/>'
+                f'<address addr="192.0.2.{i}"/>'
+                f'<address addrtype="mac" addr="02:00:00:00:02:{i}"/>'
+                f'<hostnames><hostname name="{name}.example"/></hostnames></host>'
+                for i, name in enumerate(["studio", "print", "archive", "finance"], 21)
+            )
+            el("#permitXML").check()
+            el("[data-import=nmap]").set_input_files(
+                dict(
+                    name="training-lab.xml",
+                    mimeType="application/xml",
+                    buffer=f'<nmaprun scanner="nmap">{hosts}</nmaprun>'.encode(),
+                )
+            )
+            p.wait_for_function("()=>Object.keys(a.assets).length===5")
+            idle()
+            if lang == "en":
+                shot("network")
+            nav(12)
+            for i, (device, owner, level) in enumerate(
+                [
+                    ("Workstation", "Finance", "high"),
+                    ("Laptop", "Design", "medium"),
+                    ("Printer", "Operations", "low"),
+                    ("Storage", "IT", "critical"),
+                ]
+            ):
+                p.locator('[data-do^="annotate:"]').nth(i).click()
+                fill("device", device)
+                fill("owner", owner)
+                el("[name=criticality]").select_option(level)
+                submit()
+            if lang == "fr":
+                shot("inventory-fr")
+            el("[name=sourceFilter]").select_option("nmap")
+            assert p.locator("#assetRows tbody tr:visible").count() == 4
+            el("[name=criticalityFilter]").select_option("low")
+            assert p.locator("#assetRows tbody tr:visible").count() == 1
+            el("main input[type=search]").fill("does-not-exist")
+            assert not p.locator("#assetRows tbody tr:visible").count()
+            for format_name in ("json", "csv"):
+                with p.expect_download() as exported:
+                    do("inventory_export:" + format_name)
+                raw = exported.value.path().read_bytes()
+                assert b"192.0.2." not in raw and b"critical" in raw
+            nav(5)
+            do("matrix")
+            fill("high", "11")
+            submit()
+            assert p.evaluate("classify(10)==='medium'")
+            do("scenario")
+            french = lang == "fr"
+            fill("title", "Indisponibilité du service" if french else "Service outage")
+            click("#scenario summary")
+            fill("life_context", "Finance")
+            fill("life_information", "Factures" if french else "Invoices")
+            fill("life_criteria", "Score < 10")
+            fill("life_threat", "Panne" if french else "Equipment failure")
+            fill("life_weakness", "Serveur unique" if french else "Single server")
+            fill("life_controls", "Sauvegardes" if french else "Backups")
+            fill(
+                "life_consequences",
+                "Retard de paiement" if french else "Payment delays",
+            )
+            fill("life_evaluation", "Seuil dépassé" if french else "Above threshold")
+            network = (
+                p.locator("[name=life_source] option").filter(has_text="nmap").first
+            )
+            el("[name=life_source]").select_option(network.get_attribute("value"))
+            el("[name=life_criticality]").select_option("high")
+            el("dialog").evaluate("d=>d.scrollTop=0")
+            shot("risk-context-" + lang)
+            click("#scenario summary")
+            click("#estimates summary")
+            for phase, rating in (
+                ("initial", "5"),
+                ("forecast", "3"),
+                ("reassessed", "2"),
+            ):
+                el(f"[name=life_{phase}_l]").select_option(rating)
+                el(f"[name=life_{phase}_i]").select_option("4")
+                fill("life_" + phase + "_basis", "Simulation")
+            fill("life_verifier", "QA")
+            fill("life_verified_on", "2025-02-01")
+            shot("risk-estimates-" + lang)
+            click("#estimates summary")
+            click("#treatment summary")
+            fill("life_plan", "Tester la reprise" if french else "Test failover")
+            el("[name=life_files]").check()
+            el("[name=life_approval]").select_option("accepted")
+            fill("life_approver", "Direction")
+            fill("life_decided_on", "2025-02-02")
+            fill("life_reason", "8 < 10")
+            click("#treatment summary")
+            click("#monitoring summary")
+            fill("life_next_review", "2027-02-01")
+            el("[name=likelihood]").select_option("4")
+            el("[name=impact]").select_option("4")
+            fill("rationale", "Simulation")
+            fill("owner", "Finance")
+            fill("target", "2027-01-20")
+            el("[name=treatment]").select_option("mitigate")
+            submit()
+            assert not el("dialog").is_visible(), el("#msg").inner_text()
+            assert p.evaluate(
+                "a.risks.at(-1).score===16 && a.drafts[a.risks.at(-1).id].lifecycle.observation"
+            )
+            for destination in (5, 6, 7):
+                nav(destination)
+                el("#riskRows").locator("xpath=..").locator("input[type=search]").fill(
+                    "service" if french else "outage"
+                )
+                el("#riskRows").evaluate("e=>e.scrollIntoView({block:'center'})")
+                shot(f"risk-{destination}-{lang}")
+            do("edit:" + p.evaluate("a.risks.at(-1).id"))
+            assert el("[name=life_approval]").input_value() == "accepted"
             p.set_viewport_size(dict(width=390, height=960))
-            for i in range(11):
+            click("#treatment summary")
+            el("#treatment").evaluate("e=>e.scrollIntoView({block:'start'})")
+            assert el("dialog").evaluate("d=>d.scrollWidth<=d.clientWidth")
+            shot("risk-mobile-" + lang)
+            p.set_viewport_size(dict(width=1536, height=1120))
+            do("close")
+            nav(9)
+            assert p.evaluate(
+                "a.info.simulated && a.info.organization==='Carthage Labs'"
+            )
+            el("[name=mode]").select_option("none")
+            el("[name=iso27001]").check()
+            fill(
+                "objectives",
+                "Examiner les contrôles et les risques du laboratoire"
+                if french
+                else "Review workstation controls and service continuity",
+            )
+            click("form[data-action=report] button.primary")
+            dest = (screenshots or base) / ("demo-" + lang)
+            dest.mkdir(parents=True, exist_ok=True)
+            for name in [
+                "dashboard.html",
+                "audit-en.pdf",
+                "audit-fr.pdf",
+                "assessment.json",
+                "register.csv",
+                "assets.csv",
+                "assessments.csv",
+                "technical.csv",
+            ]:
+                file_id = p.evaluate(
+                    "name=>a.files.findLast(f=>f.name===name).key", name
+                )
+                with p.expect_download() as download:
+                    do("download:" + file_id)
+                download.value.save_as(dest / name)
+            snapshot = json.loads((dest / "assessment.json").read_bytes())
+            assert snapshot["simulated"] and snapshot["redaction"] == "none"
+            assert len(snapshot["assessments"]) == 186 and len(snapshot["assets"]) == 5
+            assert len(snapshot["technical"]) == 17
+            assert sum(r["source"] == "nmap" for r in snapshot["observations"]) == 4
+            assert len(snapshot["register"]) == len(
+                {r["id"] for r in snapshot["register"]}
+            )
+            offline = browser.new_context(
+                offline=True, viewport=dict(width=1400, height=1000)
+            )
+            report = offline.new_page()
+            report.on("pageerror", lambda e: errors.append(str(e)))
+            report.on(
+                "request",
+                lambda request: errors.append(request.url)
+                if request.url.startswith("http")
+                else None,
+            )
+            report.goto((dest / "dashboard.html").resolve().as_uri())
+            assert report.locator("main:visible").get_attribute("lang") == lang
+            report.screenshot(path=str(dest / "summary.png"))
+            report.locator("main:visible select").select_option(lang + "-register")
+            report.locator("main:visible input").fill("service" if french else "outage")
+            assert report.locator("article:visible").count() >= 1
+            report.locator("main:visible input").fill("")
+            report.screenshot(path=str(dest / "matrix.png"))
+            report.locator('button[data-cell="4-4"]:visible').click()
+            assert report.locator("article:visible").count() == 1
+            report.locator("main:visible .reset").click()
+            report.locator("#switch").click()
+            assert report.locator("main:visible").get_attribute("lang") != lang
+            for code in ("en", "fr"):
+                with report.expect_download() as pdf:
+                    report.locator(f'a[download="audit-{code}.pdf"]').click()
+                assert (
+                    pdf.value.path().read_bytes()
+                    == (dest / f"audit-{code}.pdf").read_bytes()
+                )
+            assert not errors, errors
+            offline.close()
+            nav(0)
+            assert p.evaluate("a.rows.length") == 18
+            p.set_viewport_size(dict(width=390, height=960))
+            for i in range(14):
                 nav(i)
+            do("question:5.9")
+            assert "Design" in el(".qObservations").inner_text()
+            assert el("dialog").evaluate("d=>d.scrollWidth<=d.clientWidth")
+            do("close")
+            p.evaluate("scrollTo(0,0)")
+            shot("questionnaire-mobile-" + lang)
             nav(0)
             p.set_viewport_size(dict(width=1536, height=1120))
             print(lang, "desktop and mobile passed")

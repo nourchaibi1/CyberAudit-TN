@@ -1,6 +1,34 @@
 * {
   box-sizing: border-box;
 }
+#questionFilters { align-items: end; }
+#questionFilters > label { flex: 1 1 190px; min-width: 0; }
+.questionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(145px, auto) auto;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.questionRow p { margin: 4px 0; }
+.questionRow small, .qObservations small { display: block; }
+.questionRow > div:nth-child(2) { text-align: center; }
+dialog:has([data-action="answer"]) { width: min(860px, 94vw); }
+[data-action="answer"] fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-height: 220px;
+  overflow: auto;
+}
+.qObservations { max-height: 180px; overflow: auto; overflow-wrap: anywhere; }
+.qObservations p { padding: 6px 0; }
+@media (max-width: 720px) {
+  .questionRow { grid-template-columns: 1fr auto; }
+  .questionRow > :first-child { grid-column: 1 / -1; }
+}
 :root {
   --ink: #112c43;
   --muted: #566b80;
@@ -201,7 +229,7 @@ aside {
   color: #c7d6e3;
   background: none;
   border: 0;
-  padding: 12px 11px;
+  padding: 10px 11px;
   gap: 12px;
   margin: 2px 0;
 }
@@ -676,6 +704,31 @@ td small {
 tr:hover td {
   background: #f7fbfc;
 }
+#controlList {
+  max-height: 28rem;
+  overflow: auto;
+  padding-right: .6rem;
+}
+#controlList details {
+  border-top: 1px solid #dce4ea;
+  padding: .65rem .3rem;
+  overflow-wrap: anywhere;
+}
+#controlList details[open] {
+  background: #eff8f7;
+  padding-inline: .75rem;
+}
+#controlList summary small {
+  display: inline-block;
+  margin-left: .65rem;
+}
+#controlList p {
+  margin: .7rem 0;
+}
+#controlQuery, #controlCategory {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
 summary {
   cursor: pointer;
   color: var(--teal);
@@ -696,6 +749,22 @@ details {
 }
 .toolbar select {
   width: auto;
+}
+.toolbar:has([name="sourceFilter"]),
+.toolbar:has([name="assetMode"]) {
+  align-items: flex-end;
+}
+#assetRows td:first-child {
+  min-width: 160px;
+}
+#assetRows td:nth-child(2) {
+  font:
+    13px Consolas,
+    monospace;
+  min-width: 158px;
+}
+#assetRows td:nth-child(6) {
+  min-width: 184px;
 }
 .tabs {
   display: flex;

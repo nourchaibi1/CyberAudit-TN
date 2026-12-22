@@ -25,18 +25,28 @@ from cyberaudit.evidence.integrity import (
     digest,
     local,
 )
-from cyberaudit.evidence.redaction import Policy
 from cyberaudit.integrations.dependency import inspect_distribution
 from cyberaudit.integrations.registry import ingest_file
 from cyberaudit.models import Audit, Finding, Status
 from cyberaudit.review import unique
-from cyberaudit.risk.engine import Decision, Dimension, Register, Review, Text
+from cyberaudit.risk.engine import (
+    LEVELS,
+    Decision,
+    Dimension,
+    Method,
+    Register,
+    Review,
+    Text,
+)
+from cyberaudit.risk.lifecycle import Lifecycle
+from cyberaudit.risk.report import LABELS
 from cyberaudit.unified import annex
-from cyberaudit.unified.assemble import DOMAINS, Records, assemble, conflicts, sanitize
+from cyberaudit.unified.assemble import DOMAINS, Records, assemble, conflicts
 from cyberaudit.unified.frameworks import Rule, inventory, map_session
 from cyberaudit.unified.models import Dataset, Observation, Scope
-from cyberaudit.unified.presentation import View, render
+from cyberaudit.unified.presentation import View
 
+from . import assessment
 from .store import State, Store, uid
 
 Key = Annotated[str, Field(pattern="^[a-f0-9]{32}$")]
@@ -59,7 +69,7 @@ class Info(Frozen):
 
 
 class Upload(Frozen):
-    role: Literal["native", "csv", "scope", "attachment", "ancs", "iso"]
+    role: Literal["native", "csv", "scope", "attachment", "ancs", "iso", "nmap"]
     name: Annotated[str, Field(pattern=r"^[^/\\:\x00-\x1f]{1,180}$")]
     content: str
     encoding: Literal["auto", "cp1252"] = "auto"
@@ -68,6 +78,7 @@ class Upload(Frozen):
         body = base64.b64decode(self.content, validate=True)
         suffix = Path(self.name).suffix.lower()
         wanted = {
+            "nmap": (".xml",),
             "csv": (".csv",),
             "scope": (".json",),
             "native": (".json",),
@@ -97,6 +108,7 @@ class Upload(Frozen):
 
 
 class Draft(Frozen):
+    lifecycle: Lifecycle | None = None
     likelihood: Dimension | None = None
     impact: Dimension | None = None
     rationale: Text | None = None
@@ -114,11 +126,13 @@ class Draft(Frozen):
     def valid(self) -> Self:
         if self.target:
             date.fromisoformat(self.target)
-        self.decision()
+        decision = self.decision()
+        if self.lifecycle:
+            self.lifecycle.check_decision(decision)
         return self
 
     def decision(self) -> Decision:
-        data = self.model_dump()
+        data = self.model_dump(exclude={"lifecycle"})
         if not (self.likelihood and self.impact and self.rationale):
             data.update(likelihood=None, impact=None)
         return Decision.model_validate(data)
@@ -128,7 +142,19 @@ class Publication(Frozen):
     folder: Folder = "Reports"
     mode: Literal["none", "strict", "targeted"] = "strict"
     terms: tuple[Text, ...] = Field(default=(), max_length=128)
-    sections: frozenset[Literal["technical", "risk", "mapping"]] = Field(min_length=1)
+    objectives: Text | None = None
+    sections: frozenset[
+        Literal[
+            "executive",
+            "technical",
+            "inventory",
+            "mapping",
+            "iso27001",
+            "risk",
+            "remediation",
+            "integrity",
+        ]
+    ] = Field(min_length=1)
     formats: frozenset[Literal["html", "pdf", "json", "csv"]] = Field(min_length=1)
 
 
@@ -217,6 +243,7 @@ class Workflow:
         else:
             dependency = "ok"
         return rules, dict(
+            assessment=assessment.catalog(published=True),
             sources=sources,
             integrity=integrity,
             expected=expected,
@@ -330,6 +357,7 @@ class Workflow:
 
     def review(self, a: State, b: Dataset) -> Review:
         return Review(
+            method=Method.model_validate(a.get("method", {})),
             session=b.session,
             decisions={
                 item.id: Draft.model_validate(a["drafts"][item.id]).decision()
@@ -338,9 +366,15 @@ class Workflow:
             },
         )
 
-    def view(self, a: State, rules: list[Rule], lang: Lang) -> State:
+    def view(
+        self, a: State, rules: list[Rule], lang: Lang, *, bilingual: bool = False
+    ) -> State:
+        method = Method.model_validate(a.get("method", {}))
+        cuts = (1, *method.thresholds, 26)
         state: State = {
             **a,
+            "labels": {k: pair[int(lang == "fr")] for k, pair in LABELS.items()},
+            "scales": {k: f"{cuts[i]}–{cuts[i + 1] - 1}" for i, k in enumerate(LEVELS)},
             "rows": [],
             "preview": [],
             "risks": [],
@@ -366,7 +400,11 @@ class Workflow:
             for k in (("native", "csv", "scope") if a.get("pin") else ("native",))
         ):
             b = self.dataset(a, rules)
-            v = View(b, lang, Register(b, self.review(a, b)))
+            register = Register(b, self.review(a, b))
+            v = View(b, lang, register)
+            if bilingual:
+                other = View(b, "en" if lang == "fr" else "fr", register)
+                state["alternate"] = [asdict(e) for e in other.risk.entries]
             state.update(
                 rows=[r.model_dump(mode="json") for r in b.rows],
                 risks=[asdict(e) for e in v.risk.entries],
@@ -374,28 +412,32 @@ class Workflow:
                 labels=v.risk.t,
                 session=b.session,
             )
+        for key, title in a.get("scenarios", {}).items():
+            d = Draft.model_validate(a["drafts"][key]).decision()
+            score = d.likelihood * d.impact if d.likelihood and d.impact else None
+            state["risks"].append(
+                dict(
+                    **d.model_dump(mode="json"),
+                    id=key,
+                    finding=title,
+                    manual=True,
+                    assessment="Scénario" if lang == "fr" else "Scenario",
+                    status="MANUAL_REVIEW",
+                    severity=method.classify(score) if score else "unscored",
+                    score=score,
+                    timeframe="",
+                    action="",
+                    verification="",
+                )
+            )
+            state["risks"][-1]["validation"] = d.validation if score else "awaiting"
+        state["availableSources"] = assessment.available(state)
         return state
 
     def publish(self, a: State, rules: list[Rule], lang: Lang, p: Publication) -> None:
-        data = self.dataset(a, rules)
-        review = self.review(a, data)
-        if p.mode != "none":
-            data = sanitize(data, Policy(mode=p.mode, literals=p.terms))
-        v = View(data, lang, Register(data, review))
-        files = {}
-        if p.formats & {"html", "pdf"}:
-            files.update(
-                {
-                    k: x
-                    for k, x in render(data, lang, review, p.sections).items()
-                    if k.split(".")[-1] in p.formats
-                }
-            )
-        if "json" in p.formats:
-            files["assessment.json"] = data.model_dump_json(indent=2).encode()
-            files["register.json"] = v.risk.export(data, "json")
-        if "csv" in p.formats:
-            files["register.csv"] = v.risk.export(data, "csv")
+        from .report_data import package
+
+        files = package(self.view(a, rules, lang, bilingual=True), p, lang)
         folder = p.folder + "/" + p.mode + "-" + uid()[:12]
         for name, content in files.items():
             self.store.put(a, name, content, "report", folder)
@@ -404,6 +446,7 @@ class Workflow:
     def manifest(self, a: State, folder: str = "") -> None:
         records: Records = []
         kinds: dict[str, Kind] = {
+            ".xml": "xml",
             ".txt": "txt",
             ".pdf": "pdf",
             ".csv": "csv",

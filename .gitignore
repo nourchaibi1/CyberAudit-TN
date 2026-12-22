@@ -29,6 +29,7 @@ htmlcov/
 # Private reviews, reports and exports
 *.json
 !/src/cyberaudit/ancs.json
+!/src/cyberaudit/assessment.json
 !/src/cyberaudit/reporting/translations/en.json
 !/src/cyberaudit/reporting/translations/fr.json
 *.html
@@ -71,6 +72,11 @@ audit_results/
 audit*.txt
 audit*.html
 audit*.xml
+*.xml
+nmap*.exe
+npcap*.exe
+/Nmap/
+/Npcap/
 
 # Local credentials and keys
 .env*

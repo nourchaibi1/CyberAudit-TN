@@ -46,6 +46,10 @@ SHA-256 `1abd075cda1ea0016b0c90bba3d7fd694dbdc93319fa1c298cd0c47683660db3`
 
 Obtain an authorized copy through [ISO](https://www.iso.org/standard/27001) or your national standards body. Follow your licence for storage and use. No ISO document, extract or approval ledger is distributed.
 
+## Assessment and risk references
+
+The [control reference table](assessment-v1.1.md) identifies ANCS v3.1 and ISO/IEC 27002:2022 pages. The [risk guide](risk-v1.1.md) cites ISO/IEC 27005:2018, superseded by ISO/IEC 27005:2022. Keep licensed copies private and follow their distribution terms.
+
 ## Local configuration
 
 From the repository root, create the private directories and save the authorized originals under the exact names below.
@@ -62,4 +66,4 @@ Pass `--sources docs/sources` to [unified build](UNIFIED.md). The built-in ISO r
 
 The optional private `iso/catalog.json` replaces the built-in ISO catalog. Follow the [ISOCatalog schema](../src/cyberaudit/unified/frameworks.py) with the actual PDF digest and independently authored notes. Never substitute a digest to inherit a prior review.
 
-The [native catalog](../src/cyberaudit/ancs.json), [original Annex A review questions](../src/cyberaudit/unified/annex.py) and [mapping tables](FRAMEWORKS.md) document the rules. Verification requires matching local files and revision-specific owner decisions. Every regulatory conclusion remains `MANUAL_REVIEW`.
+The [native catalog](../src/cyberaudit/ancs.json), [Annex A review questions](../src/cyberaudit/unified/annex.py) and [mapping tables](FRAMEWORKS.md) document the rules. Verification requires matching files and revision-specific owner decisions. Automated links require human review.

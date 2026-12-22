@@ -26,8 +26,9 @@ from cyberaudit.checks import REGISTRY
 from cyberaudit.evidence.integrity import Frozen, local
 from cyberaudit.reporting.translations import messages
 from cyberaudit.review import unique
-from cyberaudit.risk.engine import Register, Text
+from cyberaudit.risk.engine import Method, Register, Text
 
+from . import inventory, questionnaire
 from .store import State, Store, uid
 from .workflow import Draft, Info, Key, Lang, Publication, Source, Upload, Workflow
 
@@ -50,7 +51,8 @@ class Binding(Frozen):
 
 
 class Edit(Frozen):
-    risk: Annotated[str, Field(pattern="^R-[A-F0-9]{12}$")]
+    risk: Annotated[str, Field(pattern="^(new|R-[A-F0-9]{12})$")]
+    title: Text | None = None
     draft: Draft
 
 
@@ -77,6 +79,7 @@ class Command(Frozen):
         "upload",
         "combine",
         "save",
+        "matrix",
         "note",
         "verify",
         "manifest",
@@ -86,6 +89,12 @@ class Command(Frozen):
         "backup",
         "restore",
         "shutdown",
+        "network_import",
+        "local_snapshot",
+        "local_preview",
+        "asset_edit",
+        "answer",
+        "inventory_export",
     ]
     id: Key | None = None
     revision: int = Field(default=0, ge=0, strict=True)
@@ -163,7 +172,25 @@ class Backend:
                 return dict(
                     name=ref["name"], body=b64encode(store.read(a, ref["key"])).decode()
                 )
-            if op == "delete":
+            if op == "inventory_export":
+                return inventory.export_inventory(store, a, c.data)
+            if op == "local_preview":
+                if c.data:
+                    raise ValueError
+                return inventory.preview_local(a)
+            if op in ("network_import", "local_snapshot"):
+                detail = inventory.record(store, a, op, c.data)
+            elif op == "asset_edit":
+                detail = inventory.annotate(a, c.data)
+            elif op == "answer":
+                detail = questionnaire.save(
+                    flow,
+                    a,
+                    c.data,
+                    catalog["assessment"],
+                    flow.view(a, rules, pref.lang),
+                )
+            elif op == "delete":
                 confirm = Confirm.model_validate(c.data)
                 if key != confirm.key or key != confirm.confirm:
                     raise ValueError
@@ -178,6 +205,8 @@ class Backend:
                 )
             elif op == "upload":
                 upload = Upload.model_validate(c.data)
+                if upload.role == "nmap":
+                    raise ValueError
                 flow.upload(a, upload)
                 detail = {"role": upload.role}
                 if upload.role in ("ancs", "iso"):
@@ -189,20 +218,56 @@ class Backend:
                     r.provider == "native" and r.version == "1.0.0"
                     for r in combined.rows
                 )
+            elif op == "matrix":
+                method = Method.model_validate(c.data)
+                detail = {
+                    "before": a.get("method"),
+                    "after": method.model_dump(mode="json"),
+                }
+                a["method"] = detail["after"]
             elif op == "save":
                 edit = Edit.model_validate(c.data)
-                b = flow.dataset(a, rules)
-                if not any(
-                    r.id == edit.risk and r.validation == "awaiting"
-                    for r in Register(b).items
-                ):
-                    raise ValueError
-                previous = a["drafts"].get(edit.risk)
-                a["drafts"][edit.risk] = edit.draft.model_dump()
+                risk = edit.risk
+                if risk == "new":
+                    if not edit.title:
+                        raise ValueError("Scenario title required")
+                    risk = "R-" + uid()[:12].upper()
+                    a.setdefault("scenarios", {})[risk] = edit.title
+                elif risk not in a.get("scenarios", {}):
+                    b = flow.dataset(a, rules)
+                    if not any(
+                        r.id == risk and r.validation == "awaiting"
+                        for r in Register(b).items
+                    ):
+                        raise ValueError
+                life = edit.draft.lifecycle
+                if life:
+                    if life.asset:
+                        asset = a.get("assets", {}).get(life.asset)
+                        if not asset or (
+                            life.observation
+                            and not any(
+                                h["ref"] == life.observation for h in asset["history"]
+                            )
+                        ):
+                            raise ValueError("Invalid asset observation")
+                    for evidence_key in [*life.evidence, life.observation]:
+                        if evidence_key:
+                            if store.find(a, evidence_key)["kind"] not in {
+                                "audit",
+                                "attachment",
+                                "csv",
+                                "local",
+                                "nmap",
+                            }:
+                                raise ValueError("Expected original evidence")
+                            store.read(a, evidence_key)
+                previous = a["drafts"].get(risk)
+                a["drafts"][risk] = edit.draft.model_dump(mode="json")
                 detail = {
-                    "risk": edit.risk,
+                    "risk": risk,
                     "before": previous,
-                    "after": a["drafts"][edit.risk],
+                    "after": a["drafts"][risk],
                 }
             elif op == "note":
                 note = Note.model_validate(c.data)
@@ -223,10 +288,15 @@ class Backend:
             ):
                 rules, catalog = flow.catalog(pref.source, bool(a.get("desktop")))
             if a and op in (
+                "network_import",
+                "local_snapshot",
+                "asset_edit",
+                "answer",
                 "scan",
                 "upload",
                 "combine",
                 "save",
+                "matrix",
                 "note",
                 "report",
                 "manifest",
@@ -235,6 +305,7 @@ class Backend:
         elif op not in ("list", "backup", "settings", "restore"):
             raise ValueError
         result: State = {
+            "nmap": inventory.dependency(),
             "settings": pref.model_dump(),
             "catalog": catalog,
             "checks": {
@@ -337,7 +408,13 @@ def application(
 
     @app.get("/ui/{name}")
     def asset(name: str) -> Response:
-        if name not in ("app.js", "app.css"):
+        if name not in (
+            "app.js",
+            "app.css",
+            "inventory.js",
+            "questionnaire.js",
+            "lifecycle.js",
+        ):
             return Response(status_code=404)
         return Response(
             (HERE / name).read_bytes(),

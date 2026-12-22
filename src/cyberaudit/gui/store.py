@@ -85,7 +85,7 @@ class Store:
             raise ValueError
         if (
             not re.fullmatch(
-                r"(?:[A-Za-z0-9_-]+/){0,2}[A-Za-z0-9_-]+\.(?:json|pdf|csv|html|txt)",
+                r"(?:[A-Za-z0-9_-]+/){0,2}[A-Za-z0-9_-]+\.(?:json|pdf|csv|html|txt|xml)",
                 ref["path"].removeprefix("./"),
             )
             or ref["name"] != Path(ref["path"]).name

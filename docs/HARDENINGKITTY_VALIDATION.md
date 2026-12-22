@@ -1,6 +1,6 @@
 # Validating a HardeningKitty import
 
-An earlier authorized collection on one French Windows user profile retained 56 records and all 560 source fields. The collector warned about language-dependent checks. This validates import fidelity for that capture only.
+Keep the original Audit CSV and collection log. Record any language-dependent warnings.
 
 ## Manual collection
 
