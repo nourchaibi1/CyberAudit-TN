@@ -13,6 +13,8 @@ from cyberaudit.reporting.translations import messages
 from cyberaudit.risk.engine import Method
 
 from .assessment import catalog
+from .core import CORE
+from .profiles import candidates, supported
 from .store import State, now
 
 if TYPE_CHECKING:
@@ -168,6 +170,35 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
             for link in r["links"]
             if link["framework"] == "ISO"
         ]
+    if "nist" in sections:
+        out["nist"] = []
+        options = candidates(a)
+        for ref, item in CORE.items():
+            profile = a.get("profiles", {}).get(ref, {})
+            sources = profile.get("evidence", [])
+            valid = supported(profile, a, options) and intact(sources)
+            out["nist"].append(
+                dict(
+                    id=ref,
+                    topic=item["topic"],
+                    source=item["source"],
+                    status=profile.get("status", "pending"),
+                    comparison=profile.get("comparison", "unknown"),
+                    priority=profile.get("priority", ""),
+                    due=profile.get("due"),
+                    evidence=refs(sources),
+                    intact=valid
+                    if sources or profile.get("links") or not valid
+                    else None,
+                    routes=sorted(
+                        {x.split("/")[0] for x in profile.get("links", []) if valid}
+                    ),
+                    **{
+                        k: clean(profile.get(k), True)
+                        for k in ("scope", "current", "target", "improvement", "owner")
+                    },
+                )
+            )
     if "mapping" in sections:
         out["assessments"] = []
         out["coverage"] = []
@@ -314,6 +345,28 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
                     score=pair["likelihood"] * pair["impact"],
                     basis=clean(pair["basis"]),
                 )
+        suggestion = a.get("suggestions", {}).get(r["id"])
+        if suggestion:
+            inputs = suggestion["inputs"]
+            risk.update(
+                suggested_likelihood=suggestion["likelihood"],
+                suggested_impact=suggestion["impact"],
+                suggested_score=suggestion["score"],
+                suggested_severity=method.classify(suggestion["score"])
+                if suggestion["score"]
+                else "unscored",
+                suggested_confidence=suggestion["confidence"],
+                decision=inputs["decision"],
+                decision_reason=clean(inputs["reason"], True),
+                rule=suggestion["rule"],
+                importance=suggestion["importance"],
+                missing=suggestion["missing"],
+                **{
+                    ("rating_" + k): v
+                    for k, v in inputs.items()
+                    if k not in {"decision", "reason"}
+                },
+            )
         register.append(risk)
     register.sort(key=lambda x: -(x["score"] or 0))
     actions = sorted(register, key=lambda x: x["progress"] == "closed")
@@ -418,6 +471,7 @@ def package(a: State, p: Publication, lang: str) -> dict[str, bytes]:
         for key, columns in (
             ("register", ["id", "finding", "score"]),
             ("assets", ["id", "owner"]),
+            ("nist", ["id", "status"]),
             ("assessments", ["framework", "ref", "status"]),
         ):
             if key in data:

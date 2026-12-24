@@ -409,6 +409,23 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             fill("life_decided_on", "2025-02-02")
             fill("life_reason", "8 < 10")
             click("#treatment summary")
+            click("#assist summary")
+            for factor in (
+                "exposure",
+                "threat",
+                "weakness",
+                "sensitivity",
+                "consequences",
+                "controls",
+            ):
+                el("[name=factor_" + factor + "]").select_option(
+                    "2" if factor == "controls" else "4"
+                )
+            do("useEstimate")
+            assert el("[name=factor_decision]").input_value() == "apply"
+            fill("factor_reason", "Simulation")
+            shot("assisted-" + lang)
+            click("#assist summary")
             click("#monitoring summary")
             fill("life_next_review", "2027-02-01")
             el("[name=likelihood]").select_option("4")
@@ -438,6 +455,23 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             shot("risk-mobile-" + lang)
             p.set_viewport_size(dict(width=1536, height=1120))
             do("close")
+            nav(14)
+            assert p.locator(".csLine").count() == 106
+            fill("query", "ID.AM-01")
+            assert p.locator(".csLine").count() == 1
+            do("outcome:ID.AM-01")
+            fill("scope", "Finance")
+            el("#modal [name=status]").select_option("partial")
+            fill("current", "Postes recensés" if french else "Workstations listed")
+            fill("target", "Inclure les serveurs" if french else "Include servers")
+            el("[name=comparison]").select_option("gap")
+            el("[name=priority]").select_option("high")
+            click("#modal details summary")
+            el('input[name^="link_asset/"]').check()
+            submit()
+            assert p.evaluate("a.profiles['ID.AM-01'].evidence.length") == 1
+            do("cs:ID")
+            shot("nist-" + lang)
             nav(9)
             assert p.evaluate(
                 "a.info.simulated && a.info.organization==='Carthage Labs'"
@@ -459,6 +493,7 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
                 "audit-fr.pdf",
                 "assessment.json",
                 "register.csv",
+                "nist.csv",
                 "assets.csv",
                 "assessments.csv",
                 "technical.csv",
@@ -472,6 +507,8 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             snapshot = json.loads((dest / "assessment.json").read_bytes())
             assert snapshot["simulated"] and snapshot["redaction"] == "none"
             assert len(snapshot["assessments"]) == 186 and len(snapshot["assets"]) == 5
+            assert len(snapshot["nist"]) == 106
+            assert any(x.get("suggested_score") == 16 for x in snapshot["register"])
             assert len(snapshot["technical"]) == 17
             assert sum(r["source"] == "nmap" for r in snapshot["observations"]) == 4
             assert len(snapshot["register"]) == len(
@@ -513,6 +550,8 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             nav(0)
             assert p.evaluate("a.rows.length") == 18
             p.set_viewport_size(dict(width=390, height=960))
+            nav(14)
+            shot("nist-mobile-" + lang)
             for i in range(14):
                 nav(i)
             do("question:5.9")

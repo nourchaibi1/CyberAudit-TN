@@ -1,5 +1,7 @@
 # Regulatory sources and editions
 
+[NIST CSF 2.0](NIST.md) lists the publication, fingerprint and draft evidence links.
+
 The fingerprints below identify the original files reviewed locally. A publisher may replace a download or personalize a licensed copy. Check the edition, printed pages and hash before relying on a mapping. A matching hash alone cannot authenticate the publisher.
 
 ## ANCS

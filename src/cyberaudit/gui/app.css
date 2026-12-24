@@ -1080,3 +1080,5 @@ dialog:has(.preview) {
     width: 100%;
   }
 }
+
+.csLine{border-bottom:1px solid #dae5ea;overflow-wrap:anywhere;flex-wrap:wrap}.csLine button{text-align:left;white-space:normal}#csFilters{flex-wrap:wrap}

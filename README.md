@@ -6,13 +6,16 @@ CyberAudit-TN is a local Windows workspace for security audits. Collect evidence
 
 ## Main features
 
+- Compare [NIST CSF 2.0 profiles](docs/NIST.md) across 106 outcomes. Review gaps using seven approved evidence references.
+- Review [suggested risk scores](docs/ASSISTED.md) with supporting evidence and missing inputs.
+
 - Run ten read-only [Windows checks](docs/WINDOWS_CHECKS.md) and [validate HardeningKitty Audit CSV imports](docs/INTEGRATIONS.md).
 - Record the local network configuration and inventory assets through authorized Nmap XML imports.
 - Review [93 controls per framework](docs/assessment-v1.1.md), attach evidence and link findings to shared risks.
 - [Score risks and track treatment](docs/risk-v1.1.md) with a configurable 5×5 matrix, dated verification and explicit acceptance.
 - Select modules for an [offline HTML dashboard, bilingual PDFs, JSON and CSV](docs/WINDOWS_GUI.md#evidence-and-disclosure). Verify evidence with SHA-256.
 
-![French risk report with simulated data](docs/images/report-matrix-fr.png)
+![Simulated NIST CSF review in French](docs/images/gui-nist-fr.png)
 
 [Questionnaire](docs/images/gui-questionnaire-en.png) · [Asset inventory](docs/images/gui-inventory-fr.png) · [Report summary](docs/images/report-summary.png) · [Mobile](docs/images/gui-mobile.png)
 
@@ -41,6 +44,6 @@ You can also double-click [CyberAudit-TN.cmd](CyberAudit-TN.cmd) after installat
 
 Python, FastAPI, Uvicorn and SQLite support the local service. The interface uses HTML, CSS and JavaScript. Reports use ReportLab and HTML templates.
 
-For v1.1.0 on Windows 11 with Python 3.13.2, 559 tests passed with 97.25% combined statement and branch coverage. Ruff and mypy passed. Edge checks covered both languages at desktop and mobile widths, including offline report downloads. All screenshots use simulated data.
+Version 1.2.0 passed 574 tests on Windows with 96.92% combined statement and branch coverage. Ruff, MyPy and dependency checks passed. Edge checks covered English and French on desktop and mobile, including offline report downloads. All screenshots use simulated data.
 
 [Windows guide](docs/WINDOWS_GUI.md) · [CLI quick start](docs/CLI_QUICKSTART.md) · [Evidence pairing](docs/UNIFIED.md) · [Repeat the checks](docs/WINDOWS_GUI.md#repeat-the-validation)

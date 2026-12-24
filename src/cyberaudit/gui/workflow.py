@@ -150,6 +150,7 @@ class Publication(Frozen):
             "inventory",
             "mapping",
             "iso27001",
+            "nist",
             "risk",
             "remediation",
             "integrity",

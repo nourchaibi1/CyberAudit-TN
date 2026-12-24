@@ -52,36 +52,38 @@ const icon = (i) =>
 const titles = () =>
   t(
     [
-      "Overview",
-      "Audit management",
+      "Security overview",
+      "Audits",
       "Windows assessment",
-      "External integrations",
+      "Imports",
       "Regulatory mapping",
       "Risk assessment",
       "Risk register",
       "Remediation plan",
-      "Evidence management",
+      "Evidence",
       "Reports",
       "Settings",
       "Network assessment",
       "Asset inventory",
-      "Audit Assessment",
+      "Control review",
+      "NIST CSF 2.0",
     ],
     [
       "Vue d’ensemble",
-      "Gestion des audits",
+      "Audits",
       "Évaluation Windows",
-      "Outils externes",
+      "Imports",
       "Référentiels",
       "Évaluation des risques",
       "Registre des risques",
       "Plan de remédiation",
-      "Gestion des preuves",
+      "Preuves",
       "Rapports",
       "Paramètres",
       "Évaluation réseau",
       "Inventaire des actifs",
-      "Questionnaire d’audit",
+      "Revue des contrôles",
+      "NIST CSF 2.0",
     ],
   );
 const L = (k) =>
@@ -111,10 +113,11 @@ const L = (k) =>
     ),
     asset_edit: t("Asset updated", "Actif mis à jour"),
     create: t("Audit started", "Audit démarré"),
-    answer: t("Audit assessment", "Questionnaire d’audit"),
+    answer: t("Audit assessment", "Revue des contrôles"),
     save: t("Risk updated", "Risque modifié"),
     matrix: t("Matrix thresholds", "Seuils de la matrice"),
     lifecycle: t("Risk review", "Revue du risque"),
+    profile:t("NIST review","Revue NIST"),
     scan: t("Check", "Contrôle"),
     upload: t("Import", "Import"),
     combine: t("Combined", "Rapprochement"),
@@ -302,7 +305,7 @@ function draw(dest = page) {
   const names = titles();
   $("#rail").innerHTML =
     `<div class="brand">${icon(11)}<div>CyberAudit<span>-TN</span></div></div>` +
-    [0, 1, 2, 11, 12, 3, 4, 13, 5, 6, 7, 8, 9, 10]
+    [0, 1, 2, 11, 12, 3, 4, 13, 14, 5, 6, 7, 8, 9, 10]
       .map(
         (i) =>
           (i === 0 || i === 2 || i === 5 || i === 8
@@ -312,11 +315,11 @@ function draw(dest = page) {
             names[i],
             "page:" + i,
             "navitem" + (i === page ? " active" : ""),
-            i === 11 ? 20 : i === 12 ? 21 : i === 13 ? 4 : i,
+            i === 11 ? 20 : i === 12 ? 21 : i >= 13 ? 4 : i,
           ),
       )
       .join("") +
-    `<div class="foot"><div class="row"><span class="led"></span>${t("Local workspace", "Espace local")}</div><small>127.0.0.1 · v1.1.0</small></div>`;
+    `<div class="foot"><div class="row"><span class="led"></span>${t("Local workspace", "Espace local")}</div><small>127.0.0.1 · v1.2.0</small></div>`;
   $("header").innerHTML =
     btn("Menu", "menu", "menu", 15) +
     `<div class="crumb">${icon(1)}<small>${t("Workspace", "Espace local")}</small>${icon(13)}<b>${names[page]}</b></div><select id="auditSwitch" aria-label="Audit">${!a ? opt("", t("Open audit", "Ouvrir un audit"), "") : ""}${state.audits.map((o) => opt(o.id, o.info.organization + " / " + o.info.asset, a?.id)).join("")}</select>` +
@@ -345,8 +348,9 @@ function draw(dest = page) {
             settings,
             networkView,
             inventoryView,
-            questionnaireView,
+            questionnaireView,csPage,
           ][page]());
+  if ($("#csRows")) csRows();
   if ($("#questionFilters")) filterQuestions();
   if ($("#riskRows")) riskTable();
   if ($("#assetRows")) renderAssets();
@@ -360,7 +364,7 @@ function draw(dest = page) {
 function welcome() {
   return box(
     t("Start an authorized assessment", "Démarrer une évaluation autorisée"),
-    `<p>${t("Start a new audit or resume a saved session. Evidence remains on this device.", "Démarrez un nouvel audit ou reprenez une session enregistrée. Les preuves restent sur ce poste.")}</p><div class="row">${newButton()}${btn(t("Saved audits", "Audits enregistrés"), "page:1")}</div>`,
+    `<p>${t("Start or resume a local audit.", "Démarrez un nouvel audit ou reprenez une session enregistrée. Les preuves restent sur ce poste.")}</p><div class="row">${newButton()}${btn(t("Saved audits", "Audits enregistrés"), "page:1")}</div>`,
   );
 }
 function chart() {
@@ -440,7 +444,7 @@ function overview() {
     `<div class="four">${metric(2, t("Assessments", "Évaluations"), n, !n ? t("Awaiting evidence", "Preuves attendues") : a.pin ? t("Two providers", "Deux fournisseurs") : t("Windows only", "Windows seul"), "blue")}${metric(5, t("Findings to score", "Constats à coter"), awaiting, !n ? t("Assessment pending", "Évaluation en attente") : awaiting ? t("Awaiting input", "Saisie requise") : t("None pending", "Aucun en attente"), "amber")}${metric(6, t("Scored risks", "Risques cotés"), scored.length, scoreSummary, "red")}${metric(4, t("Mapping links", "Correspondances"), links.size, "ANCS · ISO 27001")}</div>
  <div class="split">${box(t("Technical results", "Résultats techniques"), chart() + btn(t("View assessments", "Afficher les résultats"), "page:2", "flat", 13))}
  ${box(t("Audit progress", "Avancement de l’audit"), `<div><div class="between"><small>${t("Workflow milestones", "Étapes du dossier")}</small><b>${done} / 5</b></div><progress max="5" value="${done}"></progress></div><div class="steps">${steps.map(([i, yes, label]) => `<button ${next === i ? 'aria-current="step"' : ""} data-do="page:${i}"><span class="mark ${yes ? "" : "pending"}">${icon(yes ? 14 : i)}</span><span>${titles()[i]}<small>${label}</small></span>${icon(13)}</button>`).join("")}</div>`)}</div>` +
-    historyBox(5)
+    csOverview()+historyBox(5)
   );
 }
 const fileLabel = (k) =>
@@ -465,6 +469,7 @@ const disclosure = (mode) =>
 function activity(h) {
   const d = h.detail;
   switch (h.action) {
+    case "profile":return esc(d.ref+" · "+csLabel(d.after.status)+" · "+csLabel(d.after.comparison));
     case "matrix":
       return esc((d.before?.thresholds || [5,10,17]).join(" / ")+" → "+d.after.thresholds.join(" / "));
     case "network_import":
@@ -518,7 +523,7 @@ function historyBox(n = 1000) {
         date(h.date),
         esc(L(h.action)),
         h.action === "answer" ? esc(h.detail.framework.toUpperCase()+" · "+h.detail.ref+" · "+answerLabels()[h.detail.status]) : h.detail.risk
-          ? `<details><summary>${esc(a.risks.find((r) => r.id === h.detail.risk)?.finding || t("Archived finding", "Constat archivé"))} · ${esc(L(h.detail.after.progress))}</summary>${[
+          ? `<details><summary>${esc(a.risks.find((r) => r.id === h.detail.risk)?.finding || t("Archived finding", "Constat archivé"))} · ${esc(L(h.detail.after.progress))}</summary>${suggestionHistory(h.detail.suggestion)}${[
               "before",
               "after",
             ]
@@ -653,12 +658,12 @@ function windowsView() {
               .map(([k, s]) => check(k, s, true))
               .join(
                 "",
-              )}</div><div class="row">${btn(t("Start selected checks", "Lancer les contrôles sélectionnés"), "scan", "primary", 2)}${a.collected && !a.pin && rows.length < 10 ? btn(t("Resume missing checks", "Reprendre les contrôles restants"), "resume") : ""}${btn(t("Select all / none", "Tout sélectionner / aucun"), "toggle")}</div><div id="progress" role="status"></div>`) +
+              )}</div><div class="row">${btn(t("Run audit", "Lancer l’audit"), "scan", "primary", 2)}${a.collected && !a.pin && rows.length < 10 ? btn(t("Resume missing checks", "Reprendre les contrôles restants"), "resume") : ""}${btn(t("Select all / none", "Tout sélectionner / aucun"), "toggle")}</div><div id="progress" role="status"></div>`) +
         upload(
           "native",
           t(
-            "Import original native assessment",
-            "Importer l’évaluation Windows originale",
+            "Import results",
+            "Importer les résultats",
           ),
           ".json",
         ),
@@ -718,8 +723,8 @@ function integrations() {
       "1 · " + t("Windows baseline", "Référence Windows"),
       hint(
         t(
-          "Ask the collector for the original Windows JSON from the same authorized session. Import it on the Windows page.",
-          "Demandez au collecteur le JSON Windows original de la même session autorisée. Importez-le sur la page Windows.",
+          "Import the original Windows JSON for this authorized session.",
+          "Importez le JSON Windows original de cette session autorisée.",
         ),
       ) +
         btn(
@@ -740,8 +745,8 @@ function integrations() {
       `<div class="between"><b>${t("Optional distribution", "Distribution facultative")}</b>${badge(d)}</div>` +
         hint(
           t(
-            "This CSV adds baseline observations. Keep the original file and collection log. The local tool is optional and never runs automatically.",
-            "Ce CSV ajoute les observations de référence. Conservez le fichier original et le journal. L’outil local est facultatif et ne s’exécute jamais automatiquement.",
+            "Keep the CSV and collection log. No tool runs automatically.",
+            "Conservez le CSV et le journal. Aucun outil ne se lance automatiquement.",
           ),
         ) +
         hint(
@@ -1155,21 +1160,21 @@ function edit(key) {
   );
   modal(
     titles()[page] + " · " + (key==="new" ? t("New scenario","Nouveau scénario") : esc(key)),
-    details + lifeEditor(d.lifecycle || {},chance,harm) +
+    details + lifeEditor(d.lifecycle || {},chance,harm) + assistEditor(key)+
       `<div class="form">${select("likelihood", L("likelihood"), chance, String(d.likelihood || ""))}${select("impact", L("impact"), harm, String(d.impact || ""))}<div class="score wide" id="score" aria-live="polite"></div>
  ${area("rationale", L("rationale"), d.rationale)}
  ${select("confidence", L("confidence"), [["","—"],...choices(["observed", "qualified", "limited"])], d.confidence || r?.confidence)}
  ${select("treatment", L("treatment"), choices(["pending_review", "mitigate", "accept", "avoid", "transfer"]), d.treatment)}
  ${field("owner", L("owner"), 'maxlength="400"', d.owner)}${field("target", L("target"), 'type="date"', d.target)}
  ${select("progress", L("progress"), choices(stages), d.progress)}
- ${check("validate", t("Explicitly validate this score", "Valider explicitement ce score"), d.validation === "validated")}
+ ${check("validate", t("Validate risk", "Valider le risque"), d.validation === "validated")}
  ${area("notes", L("notes") + " · " + t("required for closure", "obligatoire pour clôturer"), d.notes)}</div>
  ${key==="new"?"":btn(t("Skip for now", "Passer au suivant"), "skip:" + key, "flat")}`,
     "save",
-    t("Save review", "Enregistrer"),
+    t("Save changes", "Enregistrer"),
   );
   $("#modal").dataset.key = key;
-  score();
+  previewEstimate();score();
 }
 function score() {
   const f = $("#modal").elements,
@@ -1279,7 +1284,7 @@ function evidence() {
         t("Add supporting evidence only", "Ajouter une pièce justificative"),
         ".txt,.json,.csv,.pdf",
       ) +
-        `<div class="row">${btn(t("Generate manifest", "Générer le manifeste"), "manifest", "primary", 11)}${btn(t("Verify files", "Vérifier les fichiers"), "verify", "", 14)}${btn(t("Sanitized exports", "Exports masqués"), "page:9")}</div>`,
+        `<div class="row">${btn(t("Generate manifest", "Générer le manifeste"), "manifest", "primary", 11)}${btn(t("Verify evidence", "Vérifier les preuves"), "verify", "", 14)}${btn(t("Sanitized exports", "Exports masqués"), "page:9")}</div>`,
     ) +
     box(t("Evidence inventory", "Inventaire des preuves"), search() + files())
   );
@@ -1308,7 +1313,7 @@ function explainDisclosure() {
     mode !== "strict",
   );
 }
-const reportModules = ["executive","technical","inventory","mapping","iso27001","risk","remediation","integrity"];
+const reportModules = ["executive","technical","inventory","mapping","nist","iso27001","risk","remediation","integrity"];
 function reports() {
   return (
     box(
@@ -1332,10 +1337,10 @@ function reports() {
  ${area("terms", t("Targeted terms · one per line", "Termes ciblés · un par ligne"))}</div>
  <div id="disclosure" aria-live="polite"></div>
  ${area("objectives",t("Audit objectives","Objectifs de l’audit"))}
- <h3>${t("Report modules", "Modules du rapport")}</h3><div class="row">${reportModules.map((x,i)=>check(x,t(["Executive summary","Technical assessments","Inventory","ANCS & ISO 27002","ISO 27001 references","Risk register","Remediation","Evidence integrity"],["Synthèse","Évaluations techniques","Inventaire","ANCS et ISO 27002","Références ISO 27001","Registre des risques","Remédiation","Intégrité des preuves"])[i],x!=="iso27001")).join("")}</div>
+ <h3>${t("Report modules", "Modules du rapport")}</h3><div class="row">${reportModules.map((x,i)=>check(x,t(["Executive summary","Technical assessments","Inventory","ANCS & ISO 27002","NIST CSF 2.0","ISO 27001 references","Risk register","Remediation","Evidence integrity"],["Synthèse","Évaluations techniques","Inventaire","ANCS et ISO 27002","NIST CSF 2.0","Références ISO 27001","Registre des risques","Remédiation","Intégrité des preuves"])[i],x!=="iso27001")).join("")}</div>
  <h3>Formats</h3><div class="row">${["html", "pdf", "json", "csv"].map((x, i) => check(x, ["HTML · EN/FR", "PDF · EN/FR", "JSON", "CSV"][i], true)).join("")}</div>
  ${hint(t("HTML includes both PDFs. The summary includes cross-module priorities. Attachments are excluded. Check redaction before sharing.", "Le HTML inclut les deux PDF. La synthèse regroupe les priorités des modules. Les pièces jointes sont exclues. Vérifiez le masquage avant diffusion."))}
- <button class="primary">${icon(9)}${t("Generate reports", "Générer les rapports")}</button></form>`,
+ <button class="primary">${icon(9)}${t("Export report", "Exporter le rapport")}</button></form>`,
     ) + box(t("Report files", "Fichiers de rapport"), files(true))
   );
 }
@@ -1556,6 +1561,10 @@ async function run(fn) {
   }
 }
 async function click(action) {
+ if(page===0&&action.startsWith("level:"))draw(6);
+ if(action==="useEstimate")return previewEstimate(true);
+ if(action.startsWith("outcome:")) return csEdit(action.slice(8));
+ if(action.startsWith("cs:")){draw(14);$('#csFilters [name=category]').value=action.slice(3);return csRows()}
   const [op, k] = action.split(":");
   if (op === "question") return openQuestion(k);
   if (op === "page") {
@@ -1824,6 +1833,11 @@ async function submit(f) {
     obj = Object.fromEntries(new FormData(f)),
     key = f.dataset.key;
   let data = obj;
+ if(op==="profile"){
+ obj.due ||= null;
+ if(obj.ref==="ID.AM-03"&&!obj.flow_file&&(["partial","met"].includes(obj.status)||Object.keys(obj).some(k=>k.startsWith("link_network/")||a.files.some(f=>["local","nmap"].includes(f.kind)&&k==="link_file/"+f.key))))throw Error(t("Select separate evidence of authorized communications and data flows under Evidence references.","Sélectionnez une preuve distincte des communications et flux autorisés dans Références de preuves."));
+ obj.links=Object.keys(obj).filter(k=>k.startsWith("link_")).map(k=>{delete obj[k];return k.slice(5)});
+ }
   if (op === "answer") return saveAnswer(f);
   if (op === "close") return $("dialog").close();
   if (op === "local_snapshot") {
@@ -1867,6 +1881,8 @@ async function submit(f) {
       );
     const title = obj.title;
     delete obj.title;
+    const factors=readFactors(obj);
+    if(factors&&factors.decision!=="review"&&!factors.reason?.trim())throw Error(t("Explain your decision.","Justifiez la décision."));
     const lifecycle = readLifecycle(obj,f);
     const draft = {
       ...obj,
@@ -1879,7 +1895,7 @@ async function submit(f) {
     delete draft.validate;
     for (const k of ["owner", "notes", "target", "rationale"])
       draft[k] = draft[k]?.trim() || null;
-    data = { risk: key, draft, title };
+    data = { risk: key, draft, title, factors };
   }
   if (op === "note") data = { mapping: key, note: obj.note };
   if (op === "restore" || op === "delete") data = { key, confirm: obj.confirm };
@@ -1947,7 +1963,8 @@ document.addEventListener("input", (e) => {
       .forEach((scroll) => paginate(scroll));
   if (e.target.name === "pin") pairingStatus();
   if (e.target.closest('[data-action="save"]')) {
-    if (["likelihood", "impact", "rationale"].includes(e.target.name))
+    previewEstimate();
+    if(e.target.name.startsWith("factor_")||e.target.name.startsWith("life_")||["likelihood", "impact", "rationale"].includes(e.target.name))
       $("#modal").elements.validate.checked = false;
     score();
   }

@@ -13,18 +13,19 @@ After [installation](../README.md#install-and-launch), double-click `CyberAudit-
 
 | Page | Action |
 |---|---|
-| Overview | Follow the highlighted milestone. Check pending scores before interpreting an empty matrix. |
-| Audit management | Record organization, asset, auditor and authorization. Simulation disables live checks. Reopen a case to review history. |
+| Security overview | Follow the highlighted milestone. Check pending scores before interpreting an empty matrix. |
+| Audits | Record organization, asset, auditor and authorization. Simulation disables live checks. Reopen a case to review history. |
 | Windows assessment | Select [read-only checks](WINDOWS_CHECKS.md) or import the original native JSON. Resume missing checks after interruption. |
 | Network assessment | [Review local interfaces](images/gui-network.png) or import an authorized Nmap XML report. The integration never launches a scan. |
 | Asset inventory | Review observed hosts, ownership and criticality. A host observation alone cannot establish a vulnerability. |
-| External integrations | Import the [HardeningKitty Audit CSV](INTEGRATIONS.md) and approved scope JSON. Use the independently trusted [scope digest](UNIFIED.md) to validate the pair. |
+| Imports | Import the [HardeningKitty Audit CSV](INTEGRATIONS.md) and approved scope JSON. Use the independently trusted [scope digest](UNIFIED.md) to validate the pair. |
 | Regulatory mapping | Compare catalog counts with active links. Expand a row for pages, rationale and limitations. A note leaves approval unchanged. |
-| Audit Assessment | Save [ANCS and ISO 27002 decisions](assessment-v1.1.md) with justification and supporting evidence. |
-| Risk assessment | [Define a scenario](images/gui-risk-context-fr.png) and [justify scores](risk-v1.1.md). Scores remain provisional until validated. |
+| Control review | Save [ANCS and ISO 27002 decisions](assessment-v1.1.md) with justification and supporting evidence. |
+| NIST CSF 2.0 | [Review profiles](NIST.md), compare outcomes and prioritize gaps. |
+| Risk assessment | [Suggest a score](ASSISTED.md) or enter your own. [Define a scenario](images/gui-risk-context-fr.png) and [justify scores](risk-v1.1.md). Scores remain provisional until validated. |
 | Risk register | Filter by matrix cell, severity or review state. Use Reset to restore the full list. |
 | Remediation plan | Record treatment, owner, date and progress. Include closure evidence in the notes. Closure leaves the original result unchanged. |
-| Evidence management | Attach supporting files, verify integrity and generate a manifest. Copy SHA-256 copies the stored reference hash. |
+| Evidence | Attach supporting files, verify integrity and generate a manifest. Copy SHA-256 copies the stored reference hash. |
 | Reports | Choose a new folder, sections, formats and disclosure mode. Preview HTML or download the interactive report and PDFs. |
 | Settings | Select sources, change language, back up the workspace or restore a snapshot. |
 
@@ -40,7 +41,7 @@ Tables scroll horizontally and show ten rows per page. Search covers the entire 
 - **Strict** suppresses sensitive free text. **Targeted** applies detection rules and terms you supply. **Full** retains confidential details. Review every export before sharing.
 - Choose modules in **Reports**. The executive summary includes priorities across modules. Optional ISO 27001 links are off by default. Empty sections indicate missing data.
 - Download HTML for offline language switching, search, module filters, matrix filtering and both PDFs. The in-app preview is read-only. Original observations and auditor text retain their language.
-- JSON uses stable field names. CSV tables cover selected risks, inventory, technical results and questionnaire decisions. Evidence identifiers refer to the evidence section. Exports exclude attachments and private reference documents.
+- JSON uses stable field names. CSV tables cover selected risks, inventory, technical results, NIST profiles and questionnaire decisions. Evidence identifiers refer to the evidence section. Exports exclude attachments and private reference documents.
 
 ## Sources
 

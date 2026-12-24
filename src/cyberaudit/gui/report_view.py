@@ -18,6 +18,7 @@ from .store import State
 HEADINGS = {
     "executive": ("Executive summary", "Synthèse"),
     "priorities": ("Priority findings", "Constats prioritaires"),
+    "nist": ("NIST CSF 2.0 · Profiles and gaps", "NIST CSF 2.0 · Profils et écarts"),
     "technical": ("Windows and HardeningKitty", "Windows et HardeningKitty"),
     "interfaces": ("Local configuration", "Configuration locale"),
     "observations": ("Network observations", "Observations réseau"),
@@ -30,6 +31,10 @@ HEADINGS = {
     "evidence": ("Evidence integrity", "Intégrité des preuves"),
 }
 NOTES = {
+    "nist": (
+        "Approved evidence references only. Check scope and integrity. Observations cannot establish inventory completeness or compliance.",
+        "Références de preuves approuvées uniquement. Vérifiez le périmètre et l’intégrité. Les observations ne prouvent ni l’exhaustivité de l’inventaire ni la conformité.",
+    ),
     "executive": (
         "Scope-based review of observations, questionnaires and auditor estimates. Unknowns are left open. Priorities show up to five open scenarios by current score.",
         "Examen des observations, questionnaires et estimations dans le périmètre défini. Les inconnues restent ouvertes. Les cinq premières priorités suivent le score actuel.",
@@ -201,6 +206,33 @@ ENUM = {
 }
 
 
+FR.update(
+    comparison="Comparaison",
+    current="État actuel",
+    target_state="État cible",
+    intact="Intégrité vérifiée",
+    improvement="Action recommandée",
+    priority="Priorité",
+    due="Échéance",
+    routes="Sources associées",
+    suggested_likelihood="Vraisemblance suggérée",
+    suggested_impact="Impact suggéré",
+    suggested_score="Score suggéré",
+    suggested_severity="Gravité suggérée",
+    suggested_confidence="Confiance estimée",
+    decision_reason="Motif",
+    rule="Règle",
+    importance="Importance",
+    rating_exposure="E · Exposition",
+    rating_controls="C · Efficacité",
+    rating_sensitivity="S · Sensibilité",
+    rating_threat="T · Menace",
+    rating_weight="w · Poids",
+    rating_weakness="W · Faiblesse",
+    rating_consequences="B · Conséquences",
+)
+
+
 def label(k: str, i: int) -> str:
     if k in FIELDS:
         return FIELDS[k][i]
@@ -214,10 +246,63 @@ def label(k: str, i: int) -> str:
 
 
 def text(k: str, v: Any, i: int) -> str:
+    if (
+        i
+        and k
+        in {
+            "comparison",
+            "status",
+            "decision",
+            "suggested_severity",
+            "suggested_confidence",
+            "priority",
+        }
+        and isinstance(v, str)
+    ):
+        translations = {
+            "gap": "Écart",
+            "aligned": "Aligné",
+            "unknown": "À déterminer",
+            "pending": "À examiner",
+            "met": "Atteint",
+            "apply": "Retenu",
+            "reject": "Rejeté",
+            "review": "À examiner",
+            "modify": "Modifié",
+            "limited": "Limitée",
+            "qualified": "Sous réserve",
+            "critical": "Critique",
+            "high": "Élevé",
+            "medium": "Moyen",
+            "low": "Faible",
+            "unscored": "Non coté",
+        }
+        if v in translations:
+            return translations[v]
     if k == "status" and v == "PARTIAL":
         return ("Partial", "Partiel")[i]
     if isinstance(v, bool):
         return ("Yes", "Oui")[i] if v else ("No", "Non")[i]
+    if k == "routes" and isinstance(v, list):
+        names = {
+            "asset": ("Asset", "Actif"),
+            "file": ("File", "Fichier"),
+            "risk": ("Risk", "Risque"),
+            "network": ("Network", "Réseau"),
+            "native": ("Windows", "Windows"),
+            "csv": ("HardeningKitty", "HardeningKitty"),
+        }
+        return ", ".join(names.get(x, (x, x))[i] for x in v)
+    if i and k == "missing" and isinstance(v, list):
+        return ", ".join(
+            label(
+                str(x).removeprefix("life_")
+                if x.startswith("life_") or x in {"criticality", "evidence"}
+                else "rating_" + x,
+                i,
+            )
+            for x in v
+        )
     if isinstance(v, list):
         return str(v[i]) if k == "topic" else ", ".join(map(str, v))
     if isinstance(v, dict):
@@ -235,7 +320,18 @@ def record(row: State, i: int) -> tuple[str, str]:
             continue
         if k in ("mapped", "conflict") and v is False:
             continue
-        value = text(k, v, i)
+        if k == "comparison" and v == "unknown" and row.get("status") == "pending":
+            continue
+        if k == "status" and "comparison" in row:
+            value = {
+                "pending": ("Unreviewed", "À examiner"),
+                "met": ("Achieved", "Atteint"),
+                "partial": ("Partial", "Partiel"),
+                "absent": ("Absent", "Absent"),
+                "na": ("Out of scope", "Hors périmètre"),
+            }[v][i]
+        else:
+            value = text(k, v, i)
         if k in (
             "id",
             "finding",
@@ -249,6 +345,8 @@ def record(row: State, i: int) -> tuple[str, str]:
             title.append(value)
         elif k != "category" or "topic" not in row:
             field = "approved_links" if k == "approved" else k
+            if k == "target" and "comparison" in row:
+                field = "target_state"
             detail.append(label(field, i) + " " + value)
     return "  /  ".join(title) or str(row.get("source", "")), "   ·   ".join(detail)
 

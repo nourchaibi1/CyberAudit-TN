@@ -91,7 +91,7 @@ function lifeEditor(d,chance,harm) {
     input("context",t("Context and scope","Contexte et périmètre"))+
     input("criteria",t("Evaluation and acceptance criteria","Critères d’évaluation et d’acceptation"))+
     input("information",t("Information asset","Actif informationnel"))+
-    select("life_criticality",t("Asset criticality","Criticité de l’actif"),["unknown",...levels].map(k=>[k,L(k)]),d.criticality)+
+    select("life_criticality",t("Asset importance","Importance de l’actif"),["unknown",...levels].map(k=>[k,L(k)]),d.criticality)+
     select("life_source",t("Inventory asset or observation","Actif ou observation"),sources,link)+
     input("threat",t("Threat","Menace"))+
     input("weakness",t("Vulnerability","Vulnérabilité"))+

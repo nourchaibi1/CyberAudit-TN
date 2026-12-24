@@ -28,7 +28,7 @@ from cyberaudit.reporting.translations import messages
 from cyberaudit.review import unique
 from cyberaudit.risk.engine import Method, Register, Text
 
-from . import inventory, questionnaire
+from . import assisted, core, inventory, profiles, questionnaire
 from .store import State, Store, uid
 from .workflow import Draft, Info, Key, Lang, Publication, Source, Upload, Workflow
 
@@ -51,6 +51,7 @@ class Binding(Frozen):
 
 
 class Edit(Frozen):
+    factors: assisted.Factors | None = None
     risk: Annotated[str, Field(pattern="^(new|R-[A-F0-9]{12})$")]
     title: Text | None = None
     draft: Draft
@@ -93,6 +94,7 @@ class Command(Frozen):
         "local_snapshot",
         "local_preview",
         "asset_edit",
+        "profile",
         "answer",
         "inventory_export",
     ]
@@ -182,6 +184,8 @@ class Backend:
                 detail = inventory.record(store, a, op, c.data)
             elif op == "asset_edit":
                 detail = inventory.annotate(a, c.data)
+            elif op == "profile":
+                detail = profiles.save(store, a, c.data, flow.view(a, rules, pref.lang))
             elif op == "answer":
                 detail = questionnaire.save(
                     flow,
@@ -262,11 +266,37 @@ class Backend:
                             }:
                                 raise ValueError("Expected original evidence")
                             store.read(a, evidence_key)
+                prior = a.get("suggestions", {}).get(risk)
+                suggestion = None
+                if edit.factors:
+                    if (
+                        edit.factors.decision in ("apply", "modify")
+                        and not edit.draft.rationale
+                    ):
+                        raise ValueError("Explain the selected scores")
+                    asset_level = (
+                        a.get("assets", {})
+                        .get(life.asset if life else None, {})
+                        .get("criticality", "unknown")
+                    )
+                    suggestion = assisted.review(
+                        edit.factors,
+                        life,
+                        Method.model_validate(a.get("method", {})),
+                        asset_level,
+                        edit.draft.likelihood,
+                        edit.draft.impact,
+                    )
+                    a.setdefault("suggestions", {})[risk] = suggestion
+                elif prior:
+                    del a["suggestions"][risk]
                 previous = a["drafts"].get(risk)
                 a["drafts"][risk] = edit.draft.model_dump(mode="json")
                 detail = {
                     "risk": risk,
                     "before": previous,
+                    "priorSuggestion": prior,
+                    "suggestion": suggestion,
                     "after": a["drafts"][risk],
                 }
             elif op == "note":
@@ -291,6 +321,7 @@ class Backend:
                 "network_import",
                 "local_snapshot",
                 "asset_edit",
+                "profile",
                 "answer",
                 "scan",
                 "upload",
@@ -334,6 +365,13 @@ class Backend:
             )
         if a:
             result["audit"] = flow.view(a, rules, pref.lang)
+            result["csf"] = dict(
+                core=core.CORE,
+                functions=core.FUNCTIONS,
+                routes=profiles.ROUTES,
+                approval="evidence_reference_only",
+                options=profiles.candidates(result["audit"]),
+            )
             result["history"] = [
                 dict(date=stamp, action=action, detail=json.loads(raw))
                 for stamp, action, raw in db.execute(
@@ -414,6 +452,7 @@ def application(
             "inventory.js",
             "questionnaire.js",
             "lifecycle.js",
+            "csf.js",
         ):
             return Response(status_code=404)
         return Response(
