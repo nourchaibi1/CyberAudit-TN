@@ -572,7 +572,7 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
         browser.close()
 
 
-def check(screenshots: Path | None = None) -> None:
+def check(screenshots: Path | None = None, exercise=exercise) -> None:
     project = Path(__file__).resolve().parents[1]
     examples = project / "examples"
     sys.path.insert(0, str(examples))

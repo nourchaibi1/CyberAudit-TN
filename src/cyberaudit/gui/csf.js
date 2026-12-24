@@ -136,7 +136,7 @@ function csEdit(id) {
     links += check(
       "link_" + key,
       [src, record || k.slice(0, 10), label, note].filter(Boolean).join(" · "),
-      p.links?.includes(key),
+      p.links?.includes(key) || (page===15&&!a.profiles?.[id]&&state.guided.links["nist:"+id]?.includes(key)),
     );
   }
   modal(

@@ -2,20 +2,21 @@
 
 CyberAudit-TN is a local Windows workspace for security audits. Collect evidence, assess controls, review risks and plan remediation in English or French.
 
-![Simulated Windows and HardeningKitty audit](docs/images/gui-overview.png)
+Choose **Start Audit** to follow the [seven-step guide](docs/GUIDED.md). Use **Resume audit** to continue a saved session. Each module also opens independently.
+
+![Guided review of simulated controls](docs/images/guide-controls-en.png)
 
 ## Main features
 
 - Compare [NIST CSF 2.0 profiles](docs/NIST.md) across 106 outcomes. Review gaps using seven approved evidence references.
 - Review [suggested risk scores](docs/ASSISTED.md) with supporting evidence and missing inputs.
-
 - Run ten read-only [Windows checks](docs/WINDOWS_CHECKS.md) and [validate HardeningKitty Audit CSV imports](docs/INTEGRATIONS.md).
 - Record the local network configuration and inventory assets through authorized Nmap XML imports.
 - Review [93 controls per framework](docs/assessment-v1.1.md), attach evidence and link findings to shared risks.
 - [Score risks and track treatment](docs/risk-v1.1.md) with a configurable 5×5 matrix, dated verification and explicit acceptance.
 - Select modules for an [offline HTML dashboard, bilingual PDFs, JSON and CSV](docs/WINDOWS_GUI.md#evidence-and-disclosure). Verify evidence with SHA-256.
 
-![Simulated NIST CSF review in French](docs/images/gui-nist-fr.png)
+![Guided audit summary in French](docs/images/guide-summary-fr.png)
 
 [Questionnaire](docs/images/gui-questionnaire-en.png) · [Asset inventory](docs/images/gui-inventory-fr.png) · [Report summary](docs/images/report-summary.png) · [Mobile](docs/images/gui-mobile.png)
 
@@ -44,6 +45,6 @@ You can also double-click [CyberAudit-TN.cmd](CyberAudit-TN.cmd) after installat
 
 Python, FastAPI, Uvicorn and SQLite support the local service. The interface uses HTML, CSS and JavaScript. Reports use ReportLab and HTML templates.
 
-Version 1.2.0 passed 574 tests on Windows with 96.92% combined statement and branch coverage. Ruff, MyPy and dependency checks passed. Edge checks covered English and French on desktop and mobile, including offline report downloads. All screenshots use simulated data.
+Version 1.3.0 passed 590 tests on Windows with 96.69% combined statement and branch coverage. Ruff, MyPy and dependency checks passed. Edge checks used simulated audits in English and French at desktop and mobile widths. No live host assessment was performed.
 
 [Windows guide](docs/WINDOWS_GUI.md) · [CLI quick start](docs/CLI_QUICKSTART.md) · [Evidence pairing](docs/UNIFIED.md) · [Repeat the checks](docs/WINDOWS_GUI.md#repeat-the-validation)

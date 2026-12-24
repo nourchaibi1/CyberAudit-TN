@@ -14,6 +14,7 @@ from cyberaudit.risk.engine import Method
 
 from .assessment import catalog
 from .core import CORE
+from .guided import progress
 from .profiles import candidates, supported
 from .store import State, now
 
@@ -41,6 +42,75 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
         redaction=p.mode,
         sections=sorted(sections),
     )
+    scope = a.get("guide", {}).get("scope")
+    if scope:
+        state = progress(a)
+        pending = [
+            str(i) for i, v in enumerate(state["states"][:6], 1) if v == "pending"
+        ]
+        skipped = [
+            str(i) for i, v in enumerate(state["states"][:6], 1) if v == "skipped"
+        ]
+        limits = []
+        for code in ("en", "fr"):
+            fr = code == "fr"
+            parts = [
+                ("Audit incomplet" if fr else "Incomplete audit")
+                if pending
+                else (
+                    "Étapes applicables terminées"
+                    if fr
+                    else "Applicable steps complete"
+                )
+            ]
+            if pending:
+                parts.append(
+                    ("Étapes en attente " if fr else "Pending steps ")
+                    + ", ".join(pending)
+                )
+            if skipped:
+                parts.append(
+                    ("Étapes exclues " if fr else "Skipped steps ") + ", ".join(skipped)
+                )
+            if state["missing"] and state["states"][1] != "skipped":
+                parts.append(
+                    ("Preuves manquantes " if fr else "Missing evidence ")
+                    + ", ".join(state["missing"])
+                )
+            if state["damaged"]:
+                parts.append(
+                    ("Preuves à vérifier " if fr else "Verify evidence ")
+                    + str(state["damaged"])
+                )
+            if state["states"][2] == "pending":
+                parts.append(
+                    ("Contrôles en attente " if fr else "Pending controls ")
+                    + str(list(state["decisions"].values()).count(False))
+                )
+            if state["risks"]:
+                parts.append(
+                    ("Risques à valider " if fr else "Unvalidated risks ")
+                    + str(len(state["risks"]))
+                )
+            if state["actions"]:
+                parts.append(
+                    ("Actions en attente " if fr else "Pending actions ")
+                    + str(len(state["actions"]))
+                )
+            limits.append(" · ".join(parts))
+        out["workflow"] = [
+            dict(
+                topic=limits,
+                framework=", ".join(
+                    {
+                        "ancs": "ANCS v3.1",
+                        "iso": "ISO/IEC 27002:2022",
+                        "nist": "NIST CSF 2.0",
+                    }[fw]
+                    for fw in scope["frameworks"]
+                ),
+            )
+        ]
     files = {
         f["key"]: f
         for f in a["files"]
@@ -174,6 +244,12 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
         out["nist"] = []
         options = candidates(a)
         for ref, item in CORE.items():
+            if scope and (
+                "nist" not in scope["frameworks"]
+                or scope["outcomes"]
+                and ref not in scope["outcomes"]
+            ):
+                continue
             profile = a.get("profiles", {}).get(ref, {})
             sources = profile.get("evidence", [])
             valid = supported(profile, a, options) and intact(sources)
@@ -205,6 +281,12 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
         for fw, label in (("ancs", "ANCS v3.1"), ("iso", "ISO/IEC 27002:2022")):
             for c in catalog(published=True)["controls"]:
                 ref = c["ref"]
+                if scope and (
+                    fw not in scope["frameworks"]
+                    or scope["controls"]
+                    and ref not in scope["controls"]
+                ):
+                    continue
                 answer = a.get("answers", {}).get(f"{fw}:{ref}", {})
                 keys = answer.get("evidence", [])
                 ok = bool(keys) and intact(keys)
@@ -262,6 +344,8 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
                     for x in out["assessments"]
                     if x["framework"] == label and x["category"] == category
                 ]
+                if scope and not subset:
+                    continue
                 out["coverage"].append(
                     dict(
                         framework=label,
@@ -464,7 +548,11 @@ def package(a: State, p: Publication, lang: str) -> dict[str, bytes]:
         ).encode()
         if "register" in data:
             files["register.json"] = json.dumps(
-                {k: data[k] for k in ("redaction", "thresholds", "register")},
+                {
+                    k: data[k]
+                    for k in ("redaction", "thresholds", "register", "workflow")
+                    if k in data
+                },
                 ensure_ascii=False,
             ).encode()
     if "csv" in p.formats:
@@ -488,4 +576,6 @@ def package(a: State, p: Publication, lang: str) -> dict[str, bytes]:
             for key in ("executive", "iso27001", "evidence"):
                 if key in data:
                     files[key + ".csv"] = spreadsheet(data[key], lang, ["id"])
+    if "csv" in p.formats and "workflow" in data:
+        files["workflow.csv"] = spreadsheet(data["workflow"], lang, ["topic"])
     return files

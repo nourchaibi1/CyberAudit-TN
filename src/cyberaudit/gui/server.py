@@ -28,7 +28,7 @@ from cyberaudit.reporting.translations import messages
 from cyberaudit.review import unique
 from cyberaudit.risk.engine import Method, Register, Text
 
-from . import assisted, core, inventory, profiles, questionnaire
+from . import assisted, core, guided, inventory, profiles, questionnaire
 from .store import State, Store, uid
 from .workflow import Draft, Info, Key, Lang, Publication, Source, Upload, Workflow
 
@@ -97,6 +97,7 @@ class Command(Frozen):
         "profile",
         "answer",
         "inventory_export",
+        "guide",
     ]
     id: Key | None = None
     revision: int = Field(default=0, ge=0, strict=True)
@@ -169,6 +170,24 @@ class Backend:
             ):
                 raise ValueError("Stale session")
             detail: State = {}
+            old_files = len(a["files"])
+            if (
+                "guide" in a
+                and not a["guide"].get("scope")
+                and op
+                in {
+                    "scan",
+                    "local_preview",
+                    "local_snapshot",
+                    "network_import",
+                    "upload",
+                    "answer",
+                    "combine",
+                    "profile",
+                    "report",
+                }
+            ):
+                raise ValueError("Confirm scope first")
             if op == "download":
                 ref = store.find(a, Reference.model_validate(c.data).key)
                 return dict(
@@ -180,7 +199,9 @@ class Backend:
                 if c.data:
                     raise ValueError
                 return inventory.preview_local(a)
-            if op in ("network_import", "local_snapshot"):
+            if op == "guide":
+                detail = guided.move(a, c.data, flow.view(a, rules, pref.lang))
+            elif op in ("network_import", "local_snapshot"):
                 detail = inventory.record(store, a, op, c.data)
             elif op == "asset_edit":
                 detail = inventory.annotate(a, c.data)
@@ -318,6 +339,7 @@ class Backend:
             ):
                 rules, catalog = flow.catalog(pref.source, bool(a.get("desktop")))
             if a and op in (
+                "guide",
                 "network_import",
                 "local_snapshot",
                 "asset_edit",
@@ -332,6 +354,11 @@ class Backend:
                 "report",
                 "manifest",
             ):
+                guided.changed(a, op, old_files)
+                if op == "report" and a.get("guide"):
+                    a["guide"]["ready"] = guided.progress(
+                        flow.view(a, rules, pref.lang)
+                    )["complete"]
                 store.save(db, a, op, detail)
         elif op not in ("list", "backup", "settings", "restore"):
             raise ValueError
@@ -361,10 +388,17 @@ class Backend:
                     updated=obj["updated"],
                     info=obj["info"],
                     files=len(obj["files"]),
+                    step=obj.get("guide", {}).get("step"),
+                    complete=bool(
+                        obj.get("guide", {}).get("report")
+                        and obj["guide"].get("ready")
+                        and all(x == "ok" for x in store.check(obj).values())
+                    ),
                 )
             )
         if a:
             result["audit"] = flow.view(a, rules, pref.lang)
+            result["guided"] = guided.progress(result["audit"])
             result["csf"] = dict(
                 core=core.CORE,
                 functions=core.FUNCTIONS,
@@ -453,6 +487,7 @@ def application(
             "questionnaire.js",
             "lifecycle.js",
             "csf.js",
+            "guided.js",
         ):
             return Response(status_code=404)
         return Response(

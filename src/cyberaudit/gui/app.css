@@ -1082,3 +1082,19 @@ dialog:has(.preview) {
 }
 
 .csLine{border-bottom:1px solid #dae5ea;overflow-wrap:anywhere;flex-wrap:wrap}.csLine button{text-align:left;white-space:normal}#csFilters{flex-wrap:wrap}
+
+.guideRail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0}
+.guideRail button{display:grid;align-content:space-between;text-align:left;white-space:normal;padding:12px 9px;gap:8px;font-size:13px;overflow-wrap:anywhere}
+.guideRail [aria-current]{background:#12304a;color:white;border-color:#12304a;box-shadow:inset 0 -4px #12a393}
+.guideRail [aria-current] small{color:#a3ece3}
+.guideItem,.guideNav{border-top:1px solid #dce6ef;padding:14px 0;overflow-wrap:anywhere}
+.guideItem .row{margin-top:8px}
+.guideList{max-height:52vh;overflow:auto}
+.guideNav{flex-wrap:wrap;gap:10px}
+@media(max-width:1160px){.guideRail{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.guideRail{grid-template-columns:repeat(2,minmax(0,1fr))}.guideRail button{padding:8px;gap:3px}}
+
+.guideCounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.guideCounts>div{background:#edf6f6;padding:14px;border-radius:8px;display:grid;gap:6px}
+.guideCounts b{font-size:21px;color:#0b585c}
+.guideRail button:hover small{color:inherit}

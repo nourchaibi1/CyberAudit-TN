@@ -90,10 +90,12 @@ function observations(c,framework) {
   return items.join("") || t("Manual review only","Revue manuelle uniquement");
 }
 
-function openQuestion(ref) {
-  const framework=$("[name=qFramework]").value;
+function openQuestion(ref,framework=$("[name=qFramework]").value) {
   const c=state.catalog.assessment.controls.find(v=>v.ref===ref);
-  const d=a.answers?.[framework+":"+ref] || {};
+  const saved=a.answers?.[framework+":"+ref];
+  const other=a.answers?.[(framework==="ancs"?"iso":"ancs")+":"+ref];
+  const suggested=page===15&&!saved;
+  const d=saved || (suggested?{evidence:[...new Set([...(state.guided.links[framework+":"+ref]||[]),...(other?.evidence||[]).filter(k=>a.integrity[k]==="ok")])],notes:other?.notes||"",status:other&&answerComplete(other)?other.status:"unassessed"}:{});
   const evidence=a.files.filter(x=>["attachment","audit","csv","local","nmap"].includes(x.kind));
   const risks=a.risks.map(r=>[r.id,r.id+" · "+r.finding]);
   const text=(name,label)=>`<label>${label}<textarea name="${name}" maxlength="4000">${esc(d[name])}</textarea></label>`;
@@ -101,6 +103,7 @@ function openQuestion(ref) {
     <div class="subtle stack"><small>${framework==="iso"?"ISO/IEC 27002:2022":"ANCS v3.1"} · p. ${c[framework]}</small>
       <b>${esc(c.question[+fr])}</b>
       <p>${t("Expected evidence","Preuves attendues")} · ${esc(c.expected[+fr])}</p></div>
+    ${suggested&&(d.evidence.length||other)?hint(t("Suggested from related records. Verify before finalizing.","Suggestion issue du dossier. Vérifiez avant de finaliser.")):""}
     <details open class="qObservations"><summary>${t("Technical observations","Observations techniques")}</summary>
       ${observations(c,framework)}</details>
     <div class="split">
@@ -137,6 +140,6 @@ async function saveAnswer(form){
   if(file) data.upload=await filePayload("attachment",file);
   await api("answer",data);
   $("dialog").close();
-  filterQuestions();
+  if(page===15)draw();else filterQuestions();
   notify(t("Assessment saved","Évaluation enregistrée"));
 }

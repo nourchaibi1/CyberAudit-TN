@@ -66,7 +66,7 @@ const titles = () =>
       "Network assessment",
       "Asset inventory",
       "Control review",
-      "NIST CSF 2.0",
+      "NIST CSF 2.0",t("Guided Audit","Audit guidé"),
     ],
     [
       "Vue d’ensemble",
@@ -83,7 +83,7 @@ const titles = () =>
       "Évaluation réseau",
       "Inventaire des actifs",
       "Revue des contrôles",
-      "NIST CSF 2.0",
+      "NIST CSF 2.0",t("Guided Audit","Audit guidé"),
     ],
   );
 const L = (k) =>
@@ -117,6 +117,7 @@ const L = (k) =>
     save: t("Risk updated", "Risque modifié"),
     matrix: t("Matrix thresholds", "Seuils de la matrice"),
     lifecycle: t("Risk review", "Revue du risque"),
+    guide:t("Guided Audit","Audit guidé"),
     profile:t("NIST review","Revue NIST"),
     scan: t("Check", "Contrôle"),
     upload: t("Import", "Import"),
@@ -298,6 +299,33 @@ async function api(op, data = {}, id = a?.id) {
   }
   return result;
 }
+// Keep form snapshots in memory only. Include selected files and unchecked inputs.
+const initialForms = new WeakMap();
+function formValues(form) {
+  return JSON.stringify(Array.from(form.elements, el => {
+    if (el.type === "file") return Array.from(el.files, f => [f.name, f.size, f.lastModified]);
+    if (el.type === "checkbox" || el.type === "radio") return el.checked;
+    return el.value;
+  }));
+}
+function watchForm(form) {
+  if (form) initialForms.set(form, formValues(form));
+}
+function changedForm(form) {
+  return initialForms.has(form) && initialForms.get(form) !== formValues(form);
+}
+function allowDiscard(form) {
+  return !changedForm(form) || confirm(t("Discard unsaved changes?", "Abandonner les modifications non enregistrées ?"));
+}
+$("dialog").addEventListener("cancel", event => {
+  if (!allowDiscard($("#modal"))) event.preventDefault();
+});
+window.addEventListener("beforeunload", event => {
+  if (changedForm($("main form")) || changedForm($("dialog[open] form"))) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+});
 function draw(dest = page) {
   if (page !== dest) cell = level = "";
   page = dest;
@@ -305,7 +333,7 @@ function draw(dest = page) {
   const names = titles();
   $("#rail").innerHTML =
     `<div class="brand">${icon(11)}<div>CyberAudit<span>-TN</span></div></div>` +
-    [0, 1, 2, 11, 12, 3, 4, 13, 14, 5, 6, 7, 8, 9, 10]
+    [0, 15, 1, 2, 11, 12, 3, 4, 13, 14, 5, 6, 7, 8, 9, 10]
       .map(
         (i) =>
           (i === 0 || i === 2 || i === 5 || i === 8
@@ -319,15 +347,16 @@ function draw(dest = page) {
           ),
       )
       .join("") +
-    `<div class="foot"><div class="row"><span class="led"></span>${t("Local workspace", "Espace local")}</div><small>127.0.0.1 · v1.2.0</small></div>`;
+    `<div class="foot"><div class="row"><span class="led"></span>${t("Local workspace", "Espace local")}</div><small>127.0.0.1 · v1.3.0</small></div>`;
   $("header").innerHTML =
     btn("Menu", "menu", "menu", 15) +
     `<div class="crumb">${icon(1)}<small>${t("Workspace", "Espace local")}</small>${icon(13)}<b>${names[page]}</b></div><select id="auditSwitch" aria-label="Audit">${!a ? opt("", t("Open audit", "Ouvrir un audit"), "") : ""}${state.audits.map((o) => opt(o.id, o.info.organization + " / " + o.info.asset, a?.id)).join("")}</select>` +
     btn(fr ? "EN" : "FR", "lang", "mini") +
     `<div class="avatar">${esc(a?.info.auditor.slice(0, 2).toUpperCase() || "TN")}</div>`;
   $("main").innerHTML =
-    `<div class="between title"><div><h1>${names[page]}</h1><p class="sub">${a ? esc(a.info.organization) + " · " + esc(a.info.asset) + " " + (a.info.simulated ? badge("sim") : "") : t("Local Windows audit workspace", "Espace local d’audit Windows")}</p></div>${page < 2 ? newButton() : a ? badge("ok", t("Saved locally", "Enregistré localement")) : ""}</div>` +
-    (!a && page > 1 && page !== 10
+    `<div class="between title"><div><h1>${names[page]}</h1><p class="sub">${a ? esc(a.info.organization) + " · " + esc(a.info.asset) + " " + (a.info.simulated ? badge("sim") : "") : t("Local Windows audit workspace", "Espace local d’audit Windows")}</p></div>${page===0?btn(t("Start Audit","Lancer l’audit"),"page:15","primary",12):page === 1 ? newButton() : a ? badge("ok", t("Saved locally", "Enregistré localement")) : ""}</div>` +
+    (page===0?guideBoard():a?.guide&&page!==15?'<div class="row">'+btn(t("Resume audit","Reprendre l’audit")+" · "+guideNames()[a.guide.step-1],"page:15","mini")+'</div>':"")+
+    (!a && page > 1 && page !== 10 && page!==15
       ? welcome()
       : a && !a.rows.length && !a.risks.length && [5,6,7].includes(page)
         ? box(t("Start a risk assessment","Commencer une appréciation des risques"),
@@ -348,7 +377,7 @@ function draw(dest = page) {
             settings,
             networkView,
             inventoryView,
-            questionnaireView,csPage,
+            questionnaireView,csPage,guidePage,
           ][page]());
   if ($("#csRows")) csRows();
   if ($("#questionFilters")) filterQuestions();
@@ -359,6 +388,7 @@ function draw(dest = page) {
   updateChecks();
   pairingStatus();
   explainDisclosure();
+  watchForm($("main form"));
   $("#rail").classList.remove("show");
 }
 function welcome() {
@@ -469,6 +499,7 @@ const disclosure = (mode) =>
 function activity(h) {
   const d = h.detail;
   switch (h.action) {
+    case "guide":return esc(guideNames()[d.step-1]+(d.skip?" · "+d.skip:""));
     case "profile":return esc(d.ref+" · "+csLabel(d.after.status)+" · "+csLabel(d.after.comparison));
     case "matrix":
       return esc((d.before?.thresholds || [5,10,17]).join(" / ")+" → "+d.after.thresholds.join(" / "));
@@ -589,6 +620,8 @@ function modal(title, body, action, submit) {
   d.querySelector("h2").id = "dialogTitle";
   d.setAttribute("aria-labelledby", "dialogTitle");
   if (!d.open) d.showModal();
+  const form = $("#modal");
+  queueMicrotask(() => watchForm(form));
 }
 function create() {
   modal(
@@ -1501,6 +1534,7 @@ async function filePayload(role, file) {
   };
 }
 async function importFile(role, file) {
+  if (!allowDiscard($('main form'))) return;
   const payload = await filePayload(role, file);
   if (role === "nmap") {
     if (!$("#permitXML").checked)
@@ -1561,13 +1595,22 @@ async function run(fn) {
   }
 }
 async function click(action) {
+  const command = action.split(":")[0];
+  if (["close", "skip"].includes(command) && !allowDiscard($("dialog[open] form"))) return;
+  if ((["page", "new", "open", "lang", "restore", "backup", "shutdown", "verify"].includes(command)
+      || /^guide:(open|step):/.test(action)) && !allowDiscard($("main form"))) {
+    $("#auditSwitch").value = a?.id || "";
+    return;
+  }
  if(page===0&&action.startsWith("level:"))draw(6);
  if(action==="useEstimate")return previewEstimate(true);
  if(action.startsWith("outcome:")) return csEdit(action.slice(8));
  if(action.startsWith("cs:")){draw(14);$('#csFilters [name=category]').value=action.slice(3);return csRows()}
   const [op, k] = action.split(":");
+  if(op==="guide")return guideClick(action);
   if (op === "question") return openQuestion(k);
   if (op === "page") {
+
     cell = level = "";
     draw(+k);
     window.scrollTo(0, 0);
@@ -1838,8 +1881,9 @@ async function submit(f) {
  if(obj.ref==="ID.AM-03"&&!obj.flow_file&&(["partial","met"].includes(obj.status)||Object.keys(obj).some(k=>k.startsWith("link_network/")||a.files.some(f=>["local","nmap"].includes(f.kind)&&k==="link_file/"+f.key))))throw Error(t("Select separate evidence of authorized communications and data flows under Evidence references.","Sélectionnez une preuve distincte des communications et flux autorisés dans Références de preuves."));
  obj.links=Object.keys(obj).filter(k=>k.startsWith("link_")).map(k=>{delete obj[k];return k.slice(5)});
  }
+  if(op==="guideScope"||op==="guideSkip")return guideSubmit(f,obj);
   if (op === "answer") return saveAnswer(f);
-  if (op === "close") return $("dialog").close();
+  if (op === "close") { if (allowDiscard(f)) $("dialog").close(); return; }
   if (op === "local_snapshot") {
     data = { authorized: !!obj.authorized, preview: key };
     $("#msg").className = "muted";
@@ -1913,7 +1957,8 @@ async function submit(f) {
     };
   await api(op, data);
   $("dialog").close();
-  draw(["create", "delete", "restore"].includes(op) ? 0 : page);
+  if(op==="create"&&page===15)await api("guide",{step:1});
+  draw(op==="create"&&page===15?15:["create", "delete", "restore"].includes(op) ? 0 : page);
   notify(
     {
       report: t("Report package generated.", "Dossier de rapports généré."),
@@ -1973,7 +2018,7 @@ document.addEventListener("change", (e) => {
   const el = e.target;
   if (el.id === "controlCategory") return renderControls();
   if (el.closest(".checkgrid")) updateChecks();
-  if (el.id === "auditSwitch" && el.value) run(() => click("open:" + el.value));
+  if (el.id === "auditSwitch" && el.value) run(() => click((page===15?"guide:open:":"open:") + el.value));
   if (el.name === "criticalityFilter" || el.name === "sourceFilter")
     renderAssets();
   if (el.name === "mode") explainDisclosure();

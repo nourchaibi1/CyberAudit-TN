@@ -11,6 +11,8 @@ After [installation](../README.md#install-and-launch), double-click `CyberAudit-
 
 ## Audit workflow
 
+Choose **Start Audit** or **Guided Audit** for the [seven steps](GUIDED.md). Open a module directly for individual tasks.
+
 | Page | Action |
 |---|---|
 | Security overview | Follow the highlighted milestone. Check pending scores before interpreting an empty matrix. |
@@ -83,6 +85,7 @@ ruff format --check src tests examples tools
 mypy src
 python -m pip check
 python tools/check_gui.py
+python tools/check_guided.py outputs/guided13
 ```
 
 The browser check runs a temporary loopback server with fictional inputs. Automated Windows probe tests use mocked results. Neither test performs a live workstation assessment.

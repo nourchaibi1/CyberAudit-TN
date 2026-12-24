@@ -16,6 +16,7 @@ from cyberaudit.risk.report import LABELS
 from .store import State
 
 HEADINGS = {
+    "workflow": ("Audit scope and limitations", "Périmètre et limites"),
     "executive": ("Executive summary", "Synthèse"),
     "priorities": ("Priority findings", "Constats prioritaires"),
     "nist": ("NIST CSF 2.0 · Profiles and gaps", "NIST CSF 2.0 · Profils et écarts"),
