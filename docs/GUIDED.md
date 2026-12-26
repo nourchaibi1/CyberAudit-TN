@@ -1,30 +1,27 @@
-# Guided Audit · Audit guidé
+# Guided Audit
 
-[Install and launch](../README.md#install-and-launch), then choose **Start Audit** or **Lancer l’audit**. Use the sidebar to open any module. **Resume audit** returns to your saved step.
+Start or resume an audit from the local workspace. Each assessment module can also open on its own.
 
 ## Seven steps
 
-1. **Audit scope.** Select or create an audit. Confirm authorization, frameworks and required evidence. Use commas between reference IDs. Blank lists include all references in the selected frameworks.
-2. **Collect evidence.** Reuse verified originals, run authorized read-only Windows checks or save the local configuration. Import authorized HardeningKitty Audit CSV or Nmap XML files. The guide never runs external scanners.
-3. **Review controls.** Check the suggested evidence. A shared question can support ANCS and ISO decisions. Finalize each separately. Review NIST outcomes and compare targets where defined.
-4. **Map findings.** Review matched references, conditions and limits. The 98 approved relationships identify potential evidence. They cannot establish compliance.
-5. **Assess risks.** Review the [inputs and calculation](ASSISTED.md). Supply missing facts. Accept, change or reject a suggestion. Validate the current score with a rationale.
-6. **Plan actions.** Review recommendations in order of validated score. Record the treatment, owner, deadline, approval and next review. The software never performs remediation.
-7. **Generate report.** Check pending decisions and evidence. Choose modules, language and redaction in Reports. HTML switches languages offline. PDF exports include both languages. Keep the workflow CSV with the other tables.
+1. **Audit scope.** Confirm authorization, frameworks, references and evidence needs.
+2. **Collect evidence.** Run read-only local checks or import authorized files. The app does not run external scanners.
+3. **Map findings.** Review distinct observations, approved references, conditions and missing sources.
+4. **Review controls.** Review evidence based suggestions. Confirm each framework decision separately.
+5. **Assess risks.** Supply missing threat, impact and business inputs before reviewing a score.
+6. **Plan actions.** Record treatment, owner, due date, approval and next review.
+7. **Generate report.** Select report modules, language and redaction.
 
-## Saving and completion
+The mapping dashboard supports search, filters, sorting, expandable details and pagination, with missing evidence in its own section. All 93 shared ANCS/ISO questionnaire items remain reachable through pagination and filters. CSV and JSON templates support questionnaire imports; local PDF and text files can supply evidence excerpts. Evidence and decisions stay local. Incomplete work remains pending, and skipping a step requires a reason shown in the report.
 
-Navigation and submitted changes save locally. Use **Save and exit** to keep unfinished scope choices. The app warns before discarding edits. Save open editors before closing. **Next** leaves unmet requirements pending. Skip an inapplicable step with a reason. Scope, reporting and recorded risks still require review.
+## Simulated views
 
-Incomplete reports disclose open and skipped steps. Editing the audit can reopen steps and require a fresh export. Completion records workflow progress only. Review the [evidence limits](NIST.md) and [disclosure settings](WINDOWS_GUI.md#evidence-and-disclosure) before sharing.
+These screenshots use fictional local data. The sample leaves unsupported risk inputs pending.
 
-## Simulated example
-
-The working example uses a fictional lab, one local device, control 5.9 and ID.AM-01. The auditor validates a 4 × 4 outage risk, approves a plan and exports a report. Run the [browser checks](WINDOWS_GUI.md#repeat-the-validation) to repeat it.
-
-| View | English | Français |
+| View | English | French |
 |---|---|---|
-| Control review | [Desktop](images/guide-controls-en.png) | [Bureau](images/guide-controls-fr.png) |
-| Action plan | [Desktop](images/guide-actions-en.png) | [Bureau](images/guide-actions-fr.png) |
-| Summary | [Desktop](images/guide-summary-en.png) | [Bureau](images/guide-summary-fr.png) |
-| Summary | [Mobile](images/guide-mobile-en.png) | [Mobile](images/guide-mobile-fr.png) |
+| Mapping dashboard | [Desktop](images/v1.4-mapping-dashboard-en.png) | [Desktop](images/v1.4-mapping-dashboard-fr.png) |
+| Finding details | [Desktop](images/v1.4-finding-details-en.png) | [Desktop](images/v1.4-finding-details-fr.png) |
+| Questionnaire | [Desktop](images/v1.4-assisted-questionnaire-en.png) | [Mobile](images/v1.4-questionnaire-mobile-fr.png) |
+| Group review | [Desktop](images/v1.4-grouped-review-en.png) | [Mobile](images/v1.4-grouped-review-fr.png) |
+| Risk assistance | — | [Mobile](images/v1.4-assisted-risk-fr.png) |

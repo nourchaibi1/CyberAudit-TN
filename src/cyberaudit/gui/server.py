@@ -28,7 +28,15 @@ from cyberaudit.reporting.translations import messages
 from cyberaudit.review import unique
 from cyberaudit.risk.engine import Method, Register, Text
 
-from . import assisted, core, guided, inventory, profiles, questionnaire
+from . import (
+    assisted,
+    core,
+    guided,
+    inventory,
+    profiles,
+    questionnaire,
+    questionnaire_import,
+)
 from .store import State, Store, uid
 from .workflow import Draft, Info, Key, Lang, Publication, Source, Upload, Workflow
 
@@ -96,6 +104,9 @@ class Command(Frozen):
         "asset_edit",
         "profile",
         "answer",
+        "answer_group",
+        "questionnaire_import",
+        "document_import",
         "inventory_export",
         "guide",
     ]
@@ -214,6 +225,28 @@ class Backend:
                     c.data,
                     catalog["assessment"],
                     flow.view(a, rules, pref.lang),
+                )
+            elif op == "answer_group":
+                detail = questionnaire.save_group(
+                    flow,
+                    a,
+                    c.data,
+                    catalog["assessment"],
+                    flow.view(a, rules, pref.lang),
+                )
+            elif op == "questionnaire_import":
+                detail = questionnaire_import.import_answers(
+                    flow,
+                    a,
+                    Upload.model_validate(c.data["upload"]),
+                    catalog["assessment"],
+                )
+            elif op == "document_import":
+                detail = questionnaire_import.import_document(
+                    flow,
+                    a,
+                    Upload.model_validate(c.data["upload"]),
+                    catalog["assessment"],
                 )
             elif op == "delete":
                 confirm = Confirm.model_validate(c.data)
@@ -345,6 +378,9 @@ class Backend:
                 "asset_edit",
                 "profile",
                 "answer",
+                "answer_group",
+                "questionnaire_import",
+                "document_import",
                 "scan",
                 "upload",
                 "combine",

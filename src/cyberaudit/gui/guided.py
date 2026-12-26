@@ -32,6 +32,23 @@ class Move(Frozen):
     reviewed: StrictBool = False
 
 
+def distinct_findings(rows: list[State]) -> list[State]:
+    """Collapse repeated provider observations without changing stored evidence."""
+    seen: set[tuple[str, str, str, str]] = set()
+    result = []
+    for row in rows:
+        key = (
+            str(row.get("provider", "")),
+            str(row.get("control", "")),
+            str(row.get("status", "")),
+            str(row.get("observed", "")),
+        )
+        if key not in seen:
+            seen.add(key)
+            result.append(row)
+    return result
+
+
 def mappings(view: State, scope: State) -> dict[str, list[str]]:
     """Only eligible observations can prefill evidence. Never assign a decision."""
     result: dict[str, list[str]] = {}
@@ -119,7 +136,13 @@ def progress(view: State) -> State:
                 k = fw + ":" + ref
                 d = view.get("answers", {}).get(k, {})
                 decisions[k] = bool(
-                    d.get("final") and d.get("evidence") and intact(d["evidence"])
+                    d.get("final")
+                    and (
+                        d.get("status") == "na"
+                        and d.get("justification", "").strip()
+                        or d.get("evidence")
+                        and intact(d["evidence"])
+                    )
                 )
     links = mappings(view, scope) if scope else {}
     risks = [r for r in view["risks"] if r["validation"] != "evidence"]
@@ -178,6 +201,7 @@ def progress(view: State) -> State:
         damaged=damaged,
         decisions=decisions,
         links=links,
+        findings=distinct_findings(view["rows"]),
         risks=pending,
         actions=actions,
         complete="pending" not in states,
@@ -267,6 +291,8 @@ def changed(a: State, op: str, old_files: int) -> None:
         "network_import",
         "local_snapshot",
         "asset_edit",
+        "questionnaire_import",
+        "document_import",
     } or (
         op in {"answer", "save", "matrix"}
         and "nist" in g.get("scope", {}).get("frameworks", [])

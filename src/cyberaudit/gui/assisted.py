@@ -24,6 +24,62 @@ class Factors(Frozen):
 IMPORTANCE = {"low": 1, "medium": 3, "high": 4, "critical": 5}
 
 
+def reviewed_scenarios(view: State, catalog: State) -> list[State]:
+    """Create risk starting points only from finalized, intact control findings."""
+    controls = {item["ref"]: item for item in catalog["controls"]}
+    grouped: dict[str, State] = {}
+    integrity = view["integrity"]
+    for key, answer in view.get("answers", {}).items():
+        if not answer.get("final") or answer.get("status") not in {
+            "partial",
+            "noncompliant",
+        }:
+            continue
+        refs = answer.get("evidence", [])
+        if (
+            not refs
+            or any(integrity.get(ref) != "ok" for ref in refs)
+            or answer.get("risk")
+        ):
+            continue
+        framework, ref = key.split(":", 1)
+        control = controls.get(ref)
+        if not control:
+            continue
+        item = grouped.setdefault(
+            ref,
+            dict(
+                ref=ref,
+                title=control["summary"][0],
+                frameworks=[],
+                statuses=[],
+                evidence=[],
+                recommendation="",
+                affected_assets=[],
+                missing=[
+                    "threat",
+                    "potential consequences",
+                    "business context",
+                    "exposure",
+                    "impact",
+                ],
+                score=None,
+            ),
+        )
+        item["frameworks"].append(framework)
+        item["statuses"].append(answer["status"])
+        item["evidence"] = sorted(set(item["evidence"]) | set(refs))
+        item["recommendation"] = item["recommendation"] or answer.get(
+            "recommendation", ""
+        )
+        for asset_id, asset in view.get("assets", {}).items():
+            if any(row["ref"] in refs for row in asset["history"]):
+                item["affected_assets"].append(
+                    dict(id=asset_id, criticality=asset["criticality"])
+                )
+    return list(grouped.values())
+
+
 def suggest(
     f: Factors, life: Lifecycle | None, method: Method, asset: str = "unknown"
 ) -> State:

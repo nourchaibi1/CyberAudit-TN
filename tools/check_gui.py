@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 import uvicorn
 from playwright.sync_api import sync_playwright
+from pypdf import PdfReader
 
 from cyberaudit.gui.server import application
 
@@ -122,14 +123,69 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             assert p.evaluate("a.rows.length") == 18
             assert p.evaluate("state.catalog.rules.length") in (16, 31)
             nav(13)
-            assert p.locator(".questionRow").count() == 93
+            expected_refs = set(
+                p.evaluate("state.catalog.assessment.controls.map(c=>c.ref)")
+            )
+            assert len(expected_refs) == 93
+            refs_by_queue = {"ancs": {}, "iso": {}}
+            for framework in ("ancs", "iso"):
+                accessible = set()
+                page_count = 0
+                el("[name=qFramework]").select_option(framework)
+                for queue in (
+                    "manual",
+                    "evidence",
+                    "ready",
+                    "conflict",
+                    "reviewed",
+                    "na",
+                ):
+                    queue_refs = set()
+                    el("[name=qQueue]").select_option(queue)
+                    el("[name=qGroup]").select_option("")
+                    el("[name=qStatus]").select_option("")
+                    fill("qSearch", "")
+                    while (
+                        p.locator('#questions [data-qpage="-1"]').count()
+                        and not el('#questions [data-qpage="-1"]').is_disabled()
+                    ):
+                        p.locator('#questions [data-qpage="-1"]').click()
+                    while True:
+                        visible_refs = p.locator(".questionRow b").evaluate_all(
+                            "els=>els.map(e=>e.textContent.trim().match(/^\\d+(?:\\.\\d+)?/)[0])"
+                        )
+                        accessible.update(visible_refs)
+                        queue_refs.update(visible_refs)
+                        next_page = p.locator('#questions [data-qpage="1"]')
+                        if not next_page.count() or next_page.is_disabled():
+                            break
+                        next_page.click()
+                        page_count += 1
+                    refs_by_queue[framework][queue] = queue_refs
+                assert accessible == expected_refs, (
+                    framework,
+                    sorted(expected_refs - accessible),
+                )
+                assert page_count > 0
+            el("[name=qFramework]").select_option("ancs")
+            el("[name=qQueue]").select_option("manual")
             el("[name=qGroup]").select_option("8")
-            assert p.locator(".questionRow").count() == 34
+            assert p.locator(".questionRow").count() == 10
+            p.locator('#questions [data-qpage="1"]').click()
+            assert p.locator(".questionRow").count() > 0
+            p.locator('#questions [data-qpage="-1"]').click()
+            el("[name=qQueue]").select_option("evidence")
             fill("qSearch", "8.22")
+            click("#questions details.questionCategory summary")
             do("question:8.22")
             assert "Nmap" in el(".qObservations").inner_text()
             do("close")
+            queue_87 = next(
+                queue for queue, refs in refs_by_queue["ancs"].items() if "8.7" in refs
+            )
+            el("[name=qQueue]").select_option(queue_87)
             fill("qSearch", "8.7")
+            click("#questions details.questionCategory summary")
             do("question:8.7")
             assert "4407" in el(".qObservations").inner_text()
             el("[name=status]").select_option("partial")
@@ -169,7 +225,7 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
                     delete a.integrity[key];
                     filterQuestions();
                     return [riskAnswers(d.risk), $("#answerProgress").innerText,
-                            $("#questions").innerText];
+                            $("#questions").textContent];
                 } finally {
                     a.integrity[key] = original;
                     filterQuestions();
@@ -177,19 +233,27 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             }""")
             assert (
                 warning in linked[0] and "0 / 93" in linked[1] and warning in linked[2]
-            )
+            ), linked
             assert "1 / 93" in el("#answerProgress").inner_text()
             fill("qSearch", "")
+            el("[name=qQueue]").select_option("reviewed")
             el("[name=qStatus]").select_option("partial")
             assert p.locator(".questionRow").count() == 1
             el("[name=qFramework]").select_option("iso")
             assert not p.locator(".questionRow").count()
             el("[name=qStatus]").select_option("")
+            queue_87_iso = next(
+                queue for queue, refs in refs_by_queue["iso"].items() if "8.7" in refs
+            )
+            el("[name=qQueue]").select_option(queue_87_iso)
+            fill("qSearch", "8.7")
+            click("#questions details.questionCategory summary")
             do("question:8.7")
             el("[name=risk]").select_option(index=1)
             submit()
             assert p.evaluate("a.answers['ancs:8.7'].risk===a.answers['iso:8.7'].risk")
             el("[name=qFramework]").select_option("ancs")
+            el("[name=qQueue]").select_option("reviewed")
             fill("qSearch", "4407")
             p.evaluate("scrollTo(0,0)")
             shot("questionnaire-" + lang)
@@ -265,12 +329,18 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
                 el("[name=mode]").select_option(mode)
                 assert el("[name=terms]").is_visible() == (mode == "targeted")
             click("form[data-action=report] button.primary")
-            click('[data-do^="preview:"]')
+            shot("report-files-" + lang)
+            preview_button = p.locator('[data-do^="preview:"]').first
+            while not preview_button.is_visible():
+                next_file_page = p.locator(".pager [data-step='1']").last
+                assert next_file_page.count() and not next_file_page.is_disabled()
+                next_file_page.click()
+            click('[data-do^="preview:"]:visible')
             assert len(el(".preview").inner_text()) > 200
             assert not p.locator(".preview script,.preview a,.preview button").count()
             submit()
             with p.expect_download() as result:
-                click('[data-do^="download:"]')
+                click('[data-do^="download:"]:visible')
             assert result.value.path().stat().st_size > 0
             assert p.locator('[data-do^="download:"]').count() >= 5
             nav(10)
@@ -286,6 +356,9 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             do("open:" + audit_id)
             assert p.evaluate("a.id") == audit_id
             nav(13)
+            el("[name=qQueue]").select_option("reviewed")
+            fill("qSearch", "8.7")
+            click("#questions details.questionCategory summary")
             do("question:8.7")
             assert el("[name=notes]").input_value() == "LAB-WS-01"
             assert el("[name=final]").is_checked()
@@ -498,12 +571,28 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
                 "assessments.csv",
                 "technical.csv",
             ]:
+                report_names = p.evaluate(
+                    "()=>a.files.filter(f=>f.kind==='report').slice().reverse().map(f=>f.name)"
+                )
+                file_page = report_names.index(name) // 10
+                pager = p.locator("main .scroll + .pager").last
+                while int(pager.get_attribute("data-index") or "0") < file_page:
+                    pager.locator('[data-step="1"]').click()
+                while int(pager.get_attribute("data-index") or "0") > file_page:
+                    pager.locator('[data-step="-1"]').click()
                 file_id = p.evaluate(
                     "name=>a.files.findLast(f=>f.name===name).key", name
                 )
                 with p.expect_download() as download:
                     do("download:" + file_id)
                 download.value.save_as(dest / name)
+            french_report = " ".join(
+                " ".join((page.extract_text() or "").split())
+                for page in PdfReader(dest / "audit-fr.pdf").pages
+            )
+            assert "Exiger des règles interzones" in french_report
+            assert "Require separate segmentation evidence" not in french_report
+            assert "RÃ©ponse suggÃ©rée" not in french_report
             snapshot = json.loads((dest / "assessment.json").read_bytes())
             assert snapshot["simulated"] and snapshot["redaction"] == "none"
             assert len(snapshot["assessments"]) == 186 and len(snapshot["assets"]) == 5
@@ -554,6 +643,28 @@ def exercise(base: Path, pin: str, url: str, screenshots: Path | None) -> None:
             shot("nist-mobile-" + lang)
             for i in range(14):
                 nav(i)
+            el("[name=qQueue]").select_option("manual")
+            el("[name=qGroup]").select_option("")
+            el("[name=qStatus]").select_option("")
+            fill("qSearch", "")
+            click("#questions details.questionCategory summary")
+            group_refs = p.locator('input[name="groupRef"]')
+            group_refs.nth(0).check()
+            group_refs.nth(1).check()
+            do("question:group")
+            dialog = el("dialog")
+            assert dialog.evaluate("d=>d.scrollHeight>d.clientHeight")
+            shot("group-review-mobile-" + lang)
+            el("[name=groupConfirm]").scroll_into_view_if_needed()
+            assert dialog.evaluate("d=>d.scrollTop>0")
+            assert el("[name=groupConfirm]").is_visible()
+            do("close")
+            queue_59 = next(
+                queue for queue, refs in refs_by_queue["ancs"].items() if "5.9" in refs
+            )
+            el("[name=qQueue]").select_option(queue_59)
+            fill("qSearch", "5.9")
+            click("#questions details.questionCategory summary")
             do("question:5.9")
             assert "Design" in el(".qObservations").inner_text()
             assert el("dialog").evaluate("d=>d.scrollWidth<=d.clientWidth")

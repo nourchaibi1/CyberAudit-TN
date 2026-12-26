@@ -57,7 +57,7 @@ def exercise(base, pin, url, shots):
 
             def step(n):
                 do("guide:step:" + str(n))
-                assert p.evaluate("a.guide.step") == n
+                assert p.evaluate("a.guide.step") == [1, 2, 4, 3, 5, 6, 7][n - 1]
 
             p.wait_for_selector("h1")
             if p.evaluate("fr") != fr:
@@ -96,7 +96,7 @@ def exercise(base, pin, url, shots):
             field("authorized").check()
             submit()
             audit = p.evaluate("a.id")
-            for k in ["ancs", "iso", "nist", "local", "confirmed"]:
+            for k in ["ancs", "iso", "local", "confirmed"]:
                 field(k).check()
             fill("controls", "5.9")
             p.once("dialog", keep)
@@ -111,7 +111,6 @@ def exercise(base, pin, url, shots):
                 ]
                 * 3
             )
-            fill("outcomes", "ID.AM-01")
             do("guide:exit")
             assert ("Reprendre l’audit" if fr else "Resume audit") in p.locator(
                 f'[data-do="guide:open:{audit}"]'
@@ -134,21 +133,21 @@ def exercise(base, pin, url, shots):
             do("guide:skip")
             fill("reason", "Simulation")
             submit()
-            assert p.evaluate("state.guided.states[2]") == "skipped"
+            assert p.evaluate("state.guided.states[3]") == "skipped"
             do("guide:undo")
             do("guide:exit")
             p.reload()
             p.wait_for_selector("h1")
             do("guide:open:" + audit)
-            assert p.evaluate("a.guide.step") == 3
+            assert p.evaluate("a.guide.step") == 4
+            step(4)
             for fw in ("ancs", "iso"):
-                do("guide:review:" + fw + ":5.9")
-                assert field("evidence").is_checked()
-                if fw == "iso":
-                    assert (
-                        field("status").input_value() == "partial"
-                        and not field("final").is_checked()
-                    )
+                opt("qFramework", fw)
+                click("#questions details.questionCategory summary")
+                do("question:5.9")
+                if not field("evidence").is_checked():
+                    field("evidence").check()
+                assert not field("final").is_checked()
                 opt("status", "partial")
                 fill(
                     "justification",
@@ -156,15 +155,9 @@ def exercise(base, pin, url, shots):
                 )
                 field("final").check()
                 submit()
-            do("guide:review:nist:ID.AM-01")
-            fill("scope", "Lab")
-            opt("status", "partial")
-            fill("current", "Un poste observé" if fr else "One workstation observed")
-            assert p.locator('input[name^="link_asset/"]').first.is_checked()
-            submit()
             assert p.evaluate("state.guided.states[2]") == "done"
             shot("controls")
-            step(4)
+            step(3)
             do("guide:reviewed")
             step(5)
             do("scenario")

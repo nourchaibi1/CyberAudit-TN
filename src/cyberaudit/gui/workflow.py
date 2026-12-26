@@ -433,6 +433,19 @@ class Workflow:
             )
             state["risks"][-1]["validation"] = d.validation if score else "awaiting"
         state["availableSources"] = assessment.available(state)
+        from . import assisted, questionnaire
+
+        questions = assessment.catalog(published=True)["controls"]
+        state["questionSuggestions"] = {
+            f"{framework}:{control['ref']}": questionnaire.suggest(
+                state, {"controls": questions}, framework, control["ref"]
+            )
+            for framework in ("ancs", "iso")
+            for control in questions
+        }
+        state["riskSuggestions"] = assisted.reviewed_scenarios(
+            state, {"controls": questions}
+        )
         return state
 
     def publish(self, a: State, rules: list[Rule], lang: Lang, p: Publication) -> None:

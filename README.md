@@ -1,10 +1,10 @@
-# CyberAudit-TN
+# CyberAudit-TN v1.4.0
 
 CyberAudit-TN is a local Windows workspace for security audits. Collect evidence, assess controls, review risks and plan remediation in English or French.
 
 Choose **Start Audit** to follow the [seven-step guide](docs/GUIDED.md). Use **Resume audit** to continue a saved session. Each module also opens independently.
 
-![Guided review of simulated controls](docs/images/guide-controls-en.png)
+![Mapping dashboard with simulated Windows evidence](docs/images/v1.4-mapping-dashboard-en.png)
 
 ## Main features
 
@@ -16,7 +16,9 @@ Choose **Start Audit** to follow the [seven-step guide](docs/GUIDED.md). Use **R
 - [Score risks and track treatment](docs/risk-v1.1.md) with a configurable 5×5 matrix, dated verification and explicit acceptance.
 - Select modules for an [offline HTML dashboard, bilingual PDFs, JSON and CSV](docs/WINDOWS_GUI.md#evidence-and-disclosure). Verify evidence with SHA-256.
 
-![Guided audit summary in French](docs/images/guide-summary-fr.png)
+![Expanded finding details in French](docs/images/v1.4-finding-details-fr.png)
+
+V1.4 views: [assisted questionnaire](docs/images/v1.4-assisted-questionnaire-en.png) · [grouped review](docs/images/v1.4-grouped-review-en.png) · [assisted risk](docs/images/v1.4-assisted-risk-fr.png) · [mobile questionnaire](docs/images/v1.4-questionnaire-mobile-fr.png)
 
 [Questionnaire](docs/images/gui-questionnaire-en.png) · [Asset inventory](docs/images/gui-inventory-fr.png) · [Report summary](docs/images/report-summary.png) · [Mobile](docs/images/gui-mobile.png)
 
@@ -45,6 +47,6 @@ You can also double-click [CyberAudit-TN.cmd](CyberAudit-TN.cmd) after installat
 
 Python, FastAPI, Uvicorn and SQLite support the local service. The interface uses HTML, CSS and JavaScript. Reports use ReportLab and HTML templates.
 
-Version 1.3.0 passed 590 tests on Windows with 96.69% combined statement and branch coverage. Ruff, MyPy and dependency checks passed. Edge checks used simulated audits in English and French at desktop and mobile widths. No live host assessment was performed.
+Version 1.3.0 passed 590 tests on Windows with 96.69% combined statement and branch coverage. Version 1.4.0 passes 605 tests with 95.91% combined statement and branch coverage. See the [release notes](docs/RELEASE_NOTES_1.4.0.md) for checks and remaining limits. No live host assessment was performed.
 
 [Windows guide](docs/WINDOWS_GUI.md) · [CLI quick start](docs/CLI_QUICKSTART.md) · [Evidence pairing](docs/UNIFIED.md) · [Repeat the checks](docs/WINDOWS_GUI.md#repeat-the-validation)

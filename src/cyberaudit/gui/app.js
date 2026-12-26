@@ -347,7 +347,7 @@ function draw(dest = page) {
           ),
       )
       .join("") +
-    `<div class="foot"><div class="row"><span class="led"></span>${t("Local workspace", "Espace local")}</div><small>127.0.0.1 · v1.3.0</small></div>`;
+    `<div class="foot"><div class="row"><span class="led"></span>${t("Local workspace", "Espace local")}</div><small>127.0.0.1 · v1.4.0</small></div>`;
   $("header").innerHTML =
     btn("Menu", "menu", "menu", 15) +
     `<div class="crumb">${icon(1)}<small>${t("Workspace", "Espace local")}</small>${icon(13)}<b>${names[page]}</b></div><select id="auditSwitch" aria-label="Audit">${!a ? opt("", t("Open audit", "Ouvrir un audit"), "") : ""}${state.audits.map((o) => opt(o.id, o.info.organization + " / " + o.info.asset, a?.id)).join("")}</select>` +
@@ -1209,6 +1209,29 @@ function edit(key) {
   $("#modal").dataset.key = key;
   previewEstimate();score();
 }
+function prepareRiskFromControl(ref) {
+  const c=state.catalog.assessment.controls.find(item=>item.ref===ref);
+  const decisions=Object.entries(a.answers||{}).filter(([key,d])=>key.endsWith(":"+ref)&&d.final&&["partial","noncompliant"].includes(d.status));
+  const evidence=[...new Set(decisions.flatMap(([,d])=>d.evidence||[]))].filter(key=>a.integrity[key]==="ok");
+  if(!c||!decisions.length||!evidence.length) throw Error(t("A reviewed finding with intact evidence is required.","Un constat examiné avec des preuves intactes est requis."));
+  edit("new");
+  const form=$('form[data-action="save"]');
+  form.elements.title.value=t("Control gap","Écart de contrôle")+" · "+c.ref+" · "+c.summary[+fr];
+  form.elements.life_weakness.value=t("Reviewed control finding","Constat de contrôle examiné")+" · "+decisions.map(([,d])=>d.status).join(", ");
+  form.elements.life_plan.value=decisions.map(([,d])=>d.recommendation).find(Boolean)||"";
+  for(const input of form.querySelectorAll('[name="life_files"]')) input.checked=evidence.includes(input.value);
+  const assetEvidence=Object.entries(a.assets||{}).flatMap(([assetId,asset])=>asset.history.filter(row=>evidence.includes(row.ref)).map(row=>({assetId,row,asset})));
+  if(assetEvidence.length===1){
+    const {assetId,row,asset}=assetEvidence[0];
+    form.elements.life_source.value=assetId+"/"+row.ref;
+    form.elements.life_criticality.value=asset.criticality;
+  }
+  $("#scenario").open=true;
+  form.elements.likelihood.value="";
+  form.elements.impact.value="";
+  form.elements.rationale.value="";
+  previewEstimate();score();
+}
 function score() {
   const f = $("#modal").elements,
     n = Number(f.likelihood.value) * Number(f.impact.value);
@@ -1256,9 +1279,11 @@ function files(reportsOnly = false) {
 // Read the selected report language in an inert template. Rebuild only text
 // and structural elements, never scripts, URLs, attributes or form controls.
 function previewReport(bytes, file) {
-  const template = document.createElement("template");
-  template.innerHTML = new TextDecoder().decode(bytes);
-  const panel = template.content.querySelector(
+  const reportDocument = new DOMParser().parseFromString(
+    new TextDecoder().decode(bytes),
+    "text/html",
+  );
+  const panel = reportDocument.querySelector(
     `main[lang="${fr ? "fr" : "en"}"]`,
   );
   if (!panel)
@@ -1489,8 +1514,21 @@ function paginate(scroll, index = 0) {
       ?.value.trim()
       .toLowerCase() || "";
   const rows = [...scroll.querySelectorAll("tbody tr")];
+  const status = scroll.closest(".card")?.querySelector("[name=mapStatus]")?.value || "";
+  const card = scroll.closest(".card");
+  const framework = card?.querySelector("[name=mapFramework]")?.value || "";
+  const source = card?.querySelector("[name=mapSource]")?.value || "";
+  const availability = card?.querySelector("[name=mapAvailability]")?.value || "";
+  const mapping = card?.querySelector("[name=mapType]")?.value || "";
+  const category = card?.querySelector("[name=mapCategory]")?.value || "";
   const matches = rows.filter(
-    (row) => !query || row.textContent.toLowerCase().includes(query),
+    (row) => (!query || row.textContent.toLowerCase().includes(query))
+      && (!status || row.dataset.status === status)
+      && (!framework || row.dataset.framework.split(",").includes(framework))
+      && (!source || row.dataset.source === source)
+      && (!availability || row.dataset.availability === availability)
+      && (!mapping || row.dataset.mapping.split(",").includes(mapping))
+      && (!category || row.dataset.category === category),
   );
   const size = 10,
     start = index * size;
@@ -1608,7 +1646,12 @@ async function click(action) {
  if(action.startsWith("cs:")){draw(14);$('#csFilters [name=category]').value=action.slice(3);return csRows()}
   const [op, k] = action.split(":");
   if(op==="guide")return guideClick(action);
-  if (op === "question") return openQuestion(k);
+  if (op === "question") {
+    const [, sub, value] = action.split(":");
+    if (sub === "group") return openGroupReview();
+    if (sub === "template") return downloadQuestionnaireTemplate(value);
+    return openQuestion(k);
+  }
   if (op === "page") {
 
     cell = level = "";
@@ -1883,6 +1926,7 @@ async function submit(f) {
  }
   if(op==="guideScope"||op==="guideSkip")return guideSubmit(f,obj);
   if (op === "answer") return saveAnswer(f);
+  if (op === "answerGroup") return saveAnswerGroup(f);
   if (op === "close") { if (allowDiscard(f)) $("dialog").close(); return; }
   if (op === "local_snapshot") {
     data = { authorized: !!obj.authorized, preview: key };
@@ -1978,6 +2022,11 @@ async function submit(f) {
   );
 }
 document.addEventListener("click", (e) => {
+  const qpage = e.target.closest("[data-qpage]");
+  if (qpage) {
+    questionPage = Math.max(0, questionPage + Number(qpage.dataset.qpage));
+    return filterQuestions();
+  }
   if (!e.target.closest("aside,.menu")) $("#rail").classList.remove("show");
   const step = e.target.closest("[data-step]");
   if (step) {
@@ -1990,6 +2039,19 @@ document.addEventListener("click", (e) => {
     pager.previousElementSibling.focus({ preventScroll: true });
     return;
   }
+  const sort = e.target.closest("[data-sort]");
+  if (sort) {
+    const scroll = sort.closest(".scroll"), body = scroll.querySelector("tbody");
+    const direction = sort.dataset.direction === "asc" ? "desc" : "asc";
+    sort.dataset.direction = direction;
+    [...body.rows].sort((x,y) => {
+      const a=x.cells[Number(sort.dataset.sort)]?.textContent.trim().toLowerCase()||"";
+      const b=y.cells[Number(sort.dataset.sort)]?.textContent.trim().toLowerCase()||"";
+      return a.localeCompare(b, undefined, {numeric:true}) * (direction === "asc" ? 1 : -1);
+    }).forEach(row=>body.append(row));
+    paginate(scroll);
+    return;
+  }
   let btn = e.target.closest("[data-do]");
   if (btn) run(() => click(btn.dataset.do));
 });
@@ -1999,7 +2061,10 @@ document.addEventListener("submit", (e) => {
 });
 document.addEventListener("input", (e) => {
   if (e.target.closest('[data-action="answer"]')) $("#msg").textContent = "";
-  if (e.target.closest("#questionFilters")) return filterQuestions();
+  if (e.target.closest("#questionFilters")) {
+    questionPage = 0;
+    return filterQuestions();
+  }
   if (e.target.id === "controlQuery") return renderControls();
   if (e.target.type === "search")
     e.target
@@ -2016,6 +2081,13 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
+  if (["qFramework", "qQueue", "qGroup", "qStatus"].includes(el.name)) {
+    questionPage = 0;
+    return filterQuestions();
+  }
+  if (el.name === "qImport" && el.files[0]) return run(() => importQuestionnaire(el.files[0]));
+  if (el.name === "qDocument" && el.files[0]) return run(() => importPolicyDocument(el.files[0]));
+  if (["mapStatus", "mapFramework", "mapSource", "mapAvailability", "mapType", "mapCategory"].includes(el.name)) return paginate(el.closest(".card").querySelector(".scroll"), 0);
   if (el.id === "controlCategory") return renderControls();
   if (el.closest(".checkgrid")) updateChecks();
   if (el.id === "auditSwitch" && el.value) run(() => click((page===15?"guide:open:":"open:") + el.value));

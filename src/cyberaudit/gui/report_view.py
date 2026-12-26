@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from base64 import b64encode
 from html import escape
 from io import BytesIO
@@ -25,6 +26,11 @@ HEADINGS = {
     "observations": ("Network observations", "Observations réseau"),
     "assets": ("Asset inventory", "Inventaire des actifs"),
     "coverage": ("Assessment coverage", "Couverture des évaluations"),
+    "missing_evidence": (
+        "Missing and conditional evidence",
+        "Preuves manquantes et conditionnelles",
+    ),
+    "import_issues": ("Import review issues", "Probl?mes de revue des imports"),
     "assessments": ("Questionnaire decisions", "Décisions du questionnaire"),
     "iso27001": ("ISO/IEC 27001:2022 references", "Références ISO/IEC 27001:2022"),
     "register": ("Risk register", "Registre des risques"),
@@ -51,6 +57,10 @@ NOTES = {
     "coverage": (
         "Mapped controls and available sources measure evidence coverage only. Human review is required for regulatory conclusions. ISO 27002 is a security assessment reference.",
         "Liens et sources disponibles indiquent uniquement la couverture des preuves. Toute conclusion réglementaire exige une revue humaine. ISO 27002 sert de référence d’évaluation.",
+    ),
+    "missing_evidence": (
+        "Unavailable sources and conditional corroboration remain open until an auditor reviews them.",
+        "Les sources indisponibles et corroborations conditionnelles restent en attente jusqu’à leur examen par l’auditeur.",
     ),
     "assessments": (
         "Only finalized decisions with intact evidence count. Conditional links require corroboration. Exclusions require justification.",
@@ -97,6 +107,9 @@ FIELDS = {
     "observed": ("Observed", "Observation"),
     "ok": ("Intact", "Intact"),
     "missing": ("Missing", "Absent"),
+    "suggestion": ("Suggested answer", "Réponse suggérée"),
+    "sufficiency": ("Evidence sufficiency", "Suffisance des preuves"),
+    "auditor_validated": ("Auditor validated", "Validée par l’auditeur"),
     "modified": ("Modified", "Modifié"),
     "none": ("Confidential", "Confidentiel"),
     "strict": ("Strict redaction", "Masquage strict"),
@@ -158,6 +171,12 @@ FR = dict(
     notes="Notes",
     risk="Risque",
     conditional="Conditionnels",
+    review_state="État de la revue",
+    imported="Importé",
+    import_scope="Périmètre importé",
+    import_version="Version importée",
+    import_date="Date importée",
+    verification_requested="Vérification demandée",
     severity="Gravité",
     validation="Validation",
     target="Échéance",
@@ -280,6 +299,13 @@ def text(k: str, v: Any, i: int) -> str:
         }
         if v in translations:
             return translations[v]
+    if i and k == "review_state":
+        return {
+            "validated": "Validé",
+            "verification_requested": "Vérification demandée",
+            "conflicting": "Contradictoire",
+            "unreviewed": "Non examiné",
+        }.get(str(v), str(v))
     if k == "status" and v == "PARTIAL":
         return ("Partial", "Partiel")[i]
     if isinstance(v, bool):
@@ -307,7 +333,29 @@ def text(k: str, v: Any, i: int) -> str:
     if isinstance(v, list):
         return str(v[i]) if k == "topic" else ", ".join(map(str, v))
     if isinstance(v, dict):
-        return f"{v['likelihood']} × {v['impact']} = {v['score']} ({v['basis']})"
+        if k == "suggestion":
+            status = str(v.get("status", "unassessed"))
+            sufficiency = str(v.get("sufficiency", "insufficient"))
+            validated = bool(v.get("auditor_validated"))
+            sufficiency_label = {
+                "conditional": ("Conditional", "Conditionnelle"),
+                "limited": ("Limited", "Limitée"),
+                "imported_unreviewed": (
+                    "Imported, unreviewed",
+                    "Importée, non examinée",
+                ),
+                "insufficient": ("Insufficient", "Insuffisante"),
+            }.get(sufficiency, (sufficiency, sufficiency))[i]
+            return " · ".join(
+                (
+                    label(status, i),
+                    f"{label('sufficiency', i)} {sufficiency_label}",
+                    f"{label('auditor_validated', i)} {text('auditor_validated', validated, i)}",
+                )
+            )
+        if {"likelihood", "impact", "score", "basis"} <= v.keys():
+            return f"{v['likelihood']} x {v['impact']} = {v['score']} ({v['basis']})"
+        return json.dumps(v, ensure_ascii=False, sort_keys=True)
     if k in ENUM and str(v).lower() in (FIELDS.keys() | FR.keys() | LABELS.keys()):
         return label(str(v).lower(), i)
     return str(v)

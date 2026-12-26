@@ -5,15 +5,17 @@
 #questionFilters > label { flex: 1 1 190px; min-width: 0; }
 .questionRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(145px, auto) auto;
+  grid-template-columns: auto minmax(0, 1fr) minmax(145px, auto) auto;
   align-items: center;
   gap: 14px;
   border-top: 1px solid var(--line);
   padding-top: 14px;
 }
 .questionRow p { margin: 4px 0; }
+.questionCategory { border: 1px solid var(--line); border-radius: 10px; padding: 12px 15px; background: white; }
+.questionCategory > summary { cursor: pointer; font-weight: 700; }
 .questionRow small, .qObservations small { display: block; }
-.questionRow > div:nth-child(2) { text-align: center; }
+.questionRow > div:nth-child(3) { text-align: center; }
 dialog:has([data-action="answer"]) { width: min(860px, 94vw); }
 [data-action="answer"] fieldset {
   border: 1px solid var(--line);
@@ -27,7 +29,7 @@ dialog:has([data-action="answer"]) { width: min(860px, 94vw); }
 .qObservations p { padding: 6px 0; }
 @media (max-width: 720px) {
   .questionRow { grid-template-columns: 1fr auto; }
-  .questionRow > :first-child { grid-column: 1 / -1; }
+  .questionRow > :nth-child(2) { grid-column: 1 / -1; }
 }
 :root {
   --ink: #112c43;
@@ -865,6 +867,7 @@ dialog {
   border-radius: 16px;
   width: min(660px, 94vw);
   max-height: 90vh;
+  overflow-y: auto;
   padding: 24px;
   box-shadow: 0 25px 80px #00182430;
 }

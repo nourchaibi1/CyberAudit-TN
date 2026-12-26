@@ -45,12 +45,15 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
     scope = a.get("guide", {}).get("scope")
     if scope:
         state = progress(a)
-        pending = [
-            str(i) for i, v in enumerate(state["states"][:6], 1) if v == "pending"
+        visual_states = [
+            state["states"][0],
+            state["states"][1],
+            state["states"][3],
+            state["states"][2],
+            *state["states"][4:6],
         ]
-        skipped = [
-            str(i) for i, v in enumerate(state["states"][:6], 1) if v == "skipped"
-        ]
+        pending = [str(i) for i, v in enumerate(visual_states, 1) if v == "pending"]
+        skipped = [str(i) for i, v in enumerate(visual_states, 1) if v == "skipped"]
         limits = []
         for code in ("en", "fr"):
             fr = code == "fr"
@@ -82,7 +85,7 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
                     ("Preuves à vérifier " if fr else "Verify evidence ")
                     + str(state["damaged"])
                 )
-            if state["states"][2] == "pending":
+            if visual_states[3] == "pending":
                 parts.append(
                     ("Contrôles en attente " if fr else "Pending controls ")
                     + str(list(state["decisions"].values()).count(False))
@@ -276,10 +279,14 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
                 )
             )
     if "mapping" in sections:
+        from .questionnaire import suggest as suggest_answer
+
         out["assessments"] = []
         out["coverage"] = []
+        out["missing_evidence"] = []
+        controls = catalog(published=True)["controls"]
         for fw, label in (("ancs", "ANCS v3.1"), ("iso", "ISO/IEC 27002:2022")):
-            for c in catalog(published=True)["controls"]:
+            for c in controls:
                 ref = c["ref"]
                 if scope and (
                     fw not in scope["frameworks"]
@@ -288,13 +295,22 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
                 ):
                     continue
                 answer = a.get("answers", {}).get(f"{fw}:{ref}", {})
+                imported = a.get("imports", {}).get(f"{fw}:{ref}", {})
                 keys = answer.get("evidence", [])
                 ok = bool(keys) and intact(keys)
-                final = bool(answer.get("final") and ok)
+                final = bool(
+                    answer.get("final")
+                    and (
+                        answer.get("status") == "na"
+                        and answer.get("justification")
+                        and (not keys or ok)
+                        or ok
+                    )
+                )
                 links = [
                     link
                     for link in c["links"]
-                    if fw == "ancs" or fw in link.get("approvedReferences", {})
+                    if fw in link.get("approvedReferences", {})
                 ]
                 legacy = [
                     link
@@ -304,6 +320,66 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
                     and link["framework"] == "ANCS"
                     and link["ref"] == ref
                 ]
+                base_suggestion = suggest_answer(a, {"controls": controls}, fw, ref)
+                technical_rows = [
+                    row
+                    for row in a["rows"]
+                    if any(
+                        finding["name"] == row["name"]
+                        and finding["source"] == row["provider"]
+                        and finding["collected"] == row["collected"]
+                        for finding in base_suggestion["findings"]
+                    )
+                ]
+                conditional = base_suggestion["conditional"]
+                suggested_status = base_suggestion["status"]
+                if suggested_status == "unassessed" and imported and not conditional:
+                    suggested_status = imported.get("status", "unassessed")
+                source_keys = base_suggestion["evidence"]
+                proposed_evidence = list(
+                    dict.fromkeys([*source_keys, *imported.get("evidence", [])])
+                )
+                sufficiency = (
+                    "conditional"
+                    if conditional and technical_rows
+                    else "limited"
+                    if technical_rows
+                    else "imported_unreviewed"
+                    if imported
+                    else "insufficient"
+                )
+                suggestion = dict(
+                    status=suggested_status,
+                    source="imported_questionnaire"
+                    if imported and not technical_rows
+                    else "technical_evidence",
+                    sufficiency=sufficiency,
+                    evidence=refs(proposed_evidence),
+                    findings=[
+                        dict(
+                            name=clean(row["name"]),
+                            status=row["status"],
+                            source=row["provider"],
+                            collected=row["collected"],
+                        )
+                        for row in technical_rows
+                    ],
+                    limitations=[
+                        clean(link["limit"][int(lang == "fr")]) for link in links
+                    ],
+                    documents=[
+                        dict(
+                            evidence=ids.get(item["file"], ""),
+                            excerpt=clean(item["excerpt"]),
+                            terms=item["terms"],
+                        )
+                        for item in a.get("documentSuggestions", {}).get(ref, [])
+                        if item.get("file") in ids and checks.get(item["file"]) == "ok"
+                    ],
+                    conditional=conditional,
+                    conflict=base_suggestion["conflict"],
+                    auditor_validated=False,
+                )
                 out["assessments"].append(
                     dict(
                         framework=label,
@@ -312,12 +388,39 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
                         topic=c["summary"],
                         page=c[fw],
                         status=answer["status"] if final else "unassessed",
-                        draft=answer.get("status") if not final else None,
-                        justification=clean(answer.get("justification")),
-                        notes=clean(answer.get("notes"), True),
-                        recommendation=clean(answer.get("recommendation")),
+                        draft=answer.get("status", imported.get("status"))
+                        if not final
+                        else None,
+                        justification=clean(
+                            answer.get(
+                                "justification", imported.get("justification", "")
+                            )
+                        ),
+                        notes=clean(
+                            answer.get("notes", imported.get("notes", "")), True
+                        ),
+                        recommendation=clean(
+                            answer.get(
+                                "recommendation", imported.get("recommendation", "")
+                            )
+                        ),
                         evidence=refs(keys),
                         integrity=("ok" if ok else "review") if keys else "",
+                        review_state="validated"
+                        if final
+                        else "verification_requested"
+                        if answer.get("verification_requested")
+                        else "conflicting"
+                        if imported.get("conflict")
+                        else "unreviewed",
+                        imported=bool(imported),
+                        verification_requested=bool(
+                            answer.get("verification_requested")
+                        ),
+                        import_scope=clean(imported.get("audit_scope", "")),
+                        import_version=clean(imported.get("framework_version", "")),
+                        import_date=imported.get("assessment_date", ""),
+                        suggestion=suggestion,
                         risk=answer.get("risk", "") if "risk" in sections else "",
                         approved=[
                             link["approvedReferences"][fw]
@@ -335,9 +438,30 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
                             for link in links
                             if link["source"] in a["availableSources"]
                         ],
-                        mapped=bool(links or legacy),
+                        mapped=bool(links or legacy or fw == "ancs" and c["links"]),
                     )
                 )
+                for link in links:
+                    if link["source"] not in a["availableSources"] or link.get(
+                        "condition"
+                    ):
+                        out["missing_evidence"].append(
+                            dict(
+                                framework=label,
+                                ref=ref,
+                                audit_scope=clean(info["scope"]),
+                                topic=c["summary"],
+                                source=link["source"],
+                                mapping=link.get("relevance", "supporting"),
+                                conditional=bool(link.get("condition")),
+                                source_available=link["source"]
+                                in a["availableSources"],
+                                condition=clean(link["condition"][int(lang == "fr")])
+                                if link.get("condition")
+                                else "",
+                                integrity="not available",
+                            )
+                        )
             for category in "5678":
                 subset = [
                     x
@@ -356,6 +480,11 @@ def snapshot(a: State, p: Publication, lang: str = "en") -> State:
                         **Counter(x["status"] for x in subset),
                     )
                 )
+        if a.get("importIssues"):
+            out["import_issues"] = [
+                {"row": clean(item.get("row")), "issue": clean(item.get("issue"))}
+                for item in a["importIssues"]
+            ]
 
     register: list[State] = []
     for r in a["risks"]:
@@ -561,6 +690,8 @@ def package(a: State, p: Publication, lang: str) -> dict[str, bytes]:
             ("assets", ["id", "owner"]),
             ("nist", ["id", "status"]),
             ("assessments", ["framework", "ref", "status"]),
+            ("missing_evidence", ["framework", "ref", "source"]),
+            ("import_issues", ["row", "issue"]),
         ):
             if key in data:
                 files[key + ".csv"] = spreadsheet(data[key], lang, columns)
